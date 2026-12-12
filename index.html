@@ -3,37 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>HIROタスク | HIROtasuku</title>
+  <title>HIROtasuku</title>
 
-  <!-- ホーム画面追加・PWA用メタタグ（HIROtasuku統一アイコン設定） -->
+  <!-- PWA / iOS ホーム画面追加用メタタグ -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HIROtasuku" />
   <meta name="application-name" content="HIROtasuku" />
-  <meta name="theme-color" content="#0B192E" />
+  <meta name="theme-color" content="#0a1528" />
 
-  <!-- 同一フォルダに配置する icon.png を静的参照（iOS / Android ホーム画面反映用） -->
+  <!-- 同一フォルダの icon.png を静的参照 -->
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link id="dynamicManifest" rel="manifest" />
 
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS & BASE RESET (NAVY / METALLIC GOLD / WHITE)
+       1. DESIGN TOKENS & BASE STYLES (DEEP NAVY / METALLIC GOLD / CRISP WHITE)
        ========================================================================= */
     :root {
-      --navy-950: #060f1d;
-      --navy-900: #0B192E;
-      --navy-800: #112240;
-      --navy-700: #1b365d;
-      --navy-100: #e8eff8;
-      --gold-600: #B8860B;
-      --gold-500: #D4AF37;
-      --gold-400: #F3D677;
+      --navy-950: #060d1a;
+      --navy-900: #0a1528;
+      --navy-800: #10203d;
+      --navy-700: #162a4f;
+      --navy-100: #e7eef8;
+      --gold-600: #b58d24;
+      --gold-500: #d4af37;
+      --gold-400: #f3d778;
       --gold-100: #fdf8e6;
-      --white: #FFFFFF;
-      --bg-page: #F8FAFC;
+      --white: #ffffff;
+      --bg-page: #f4f7fb;
       --text-main: #0f172a;
       --text-sub: #475569;
       --border-light: #cbd5e1;
@@ -41,19 +40,16 @@
       /* 3段階期限アラート色 */
       --alert-green-bg: #ecfdf5;
       --alert-green-border: #10b981;
-      --alert-green-text: #065f46;
       --alert-yellow-bg: #fffbeb;
       --alert-yellow-border: #f59e0b;
-      --alert-yellow-text: #92400e;
       --alert-red-bg: #fef2f2;
       --alert-red-border: #ef4444;
-      --alert-red-text: #991b1b;
 
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 7px;
-      --shadow-card: 0 4px 14px rgba(11, 25, 46, 0.07);
-      --shadow-modal: 0 22px 48px rgba(6, 15, 29, 0.5);
+      --shadow-card: 0 4px 14px rgba(10, 21, 40, 0.08);
+      --shadow-modal: 0 24px 52px rgba(6, 13, 26, 0.55);
     }
 
     *, *::before, *::after {
@@ -90,7 +86,7 @@
     .hidden { display: none !important; }
 
     /* =========================================================================
-       2. BRAND ICON (ICON.PNG + HIGH-DETAIL INLINE SVG FALLBACK)
+       2. BRAND ICON (STATIC ./icon.png + INLINE HIGH-DETAIL SVG FALLBACK)
        ========================================================================= */
     .brand-icon-box {
       width: 46px;
@@ -105,11 +101,11 @@
       box-shadow: 0 3px 10px rgba(212, 175, 55, 0.35);
     }
     .brand-icon-box.lg {
-      width: 82px;
-      height: 82px;
+      width: 84px;
+      height: 84px;
       border-radius: 18px;
       margin: 0 auto 12px;
-      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.4);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.42);
     }
     .brand-icon-img {
       width: 100%;
@@ -130,7 +126,7 @@
        ========================================================================= */
     .auth-gate {
       min-height: 100vh;
-      background: radial-gradient(circle at top, var(--navy-800) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
+      background: radial-gradient(circle at top, var(--navy-700) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,7 +135,7 @@
 
     .auth-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--white);
       border-radius: 18px;
       border: 2.5px solid var(--gold-500);
@@ -156,7 +152,7 @@
     }
 
     .auth-title {
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       font-weight: 900;
       letter-spacing: 0.05em;
       background: linear-gradient(90deg, #ffffff 0%, var(--gold-400) 100%);
@@ -169,6 +165,25 @@
       color: var(--gold-400);
       font-weight: 700;
       margin-top: 3px;
+    }
+
+    .auth-cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .auth-cloud-pill.offline {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.5);
     }
 
     .auth-body {
@@ -188,11 +203,11 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 4px 18px rgba(6, 15, 29, 0.35);
+      box-shadow: 0 4px 18px rgba(6, 13, 26, 0.35);
     }
 
     .header-inner {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 10px 12px;
       display: flex;
@@ -278,7 +293,7 @@
     .btn-navy-ghost {
       background: rgba(255, 255, 255, 0.09);
       color: var(--white);
-      border: 1px solid rgba(243, 214, 119, 0.45);
+      border: 1px solid rgba(243, 215, 120, 0.45);
     }
     .btn-navy-ghost:hover { background: rgba(255, 255, 255, 0.16); }
 
@@ -294,10 +309,10 @@
     }
 
     /* =========================================================================
-       5. MAIN WORKSPACE & PROJECT SELECTOR
+       5. MAIN WORKSPACE, PROJECTS & KPI STRIP
        ========================================================================= */
     .main-wrap {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 12px 96px;
       display: flex;
@@ -356,7 +371,7 @@
       font-size: 0.7rem;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(11, 25, 46, 0.3);
+      background: rgba(10, 21, 40, 0.35);
       font-weight: 900;
     }
     .project-chip.active .proj-badge {
@@ -541,19 +556,20 @@
       border-left-width: 7px;
       border-left-color: var(--navy-800);
       padding: 12px 14px;
-      box-shadow: 0 2px 8px rgba(11, 25, 46, 0.04);
+      box-shadow: 0 2px 8px rgba(10, 21, 40, 0.04);
     }
     .task-card.alert-green { background: var(--alert-green-bg); border-color: #a7f3d0; border-left-color: var(--alert-green-border); }
     .task-card.alert-yellow { background: var(--alert-yellow-bg); border-color: #fde68a; border-left-color: var(--alert-yellow-border); }
     .task-card.alert-red { background: var(--alert-red-bg); border-color: #fecaca; border-left-color: var(--alert-red-border); }
+    .task-card.safety-warn { border-color: #f87171; }
     .task-card.pinned-card {
-      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);
       border-top-color: var(--gold-500);
       border-right-color: var(--gold-500);
       border-bottom-color: var(--gold-500);
     }
     .task-card.completed-card {
-      opacity: 0.6;
+      opacity: 0.62;
       background: #f8fafc;
       border-color: #cbd5e1;
       border-left-color: #94a3b8;
@@ -564,9 +580,9 @@
     }
 
     /* 屋外・シンプル拡大表示モード */
-    body.outdoor-simple .task-title-text { font-size: 1.24rem; line-height: 1.4; }
-    body.outdoor-simple .task-checkbox { width: 32px; height: 32px; }
-    body.outdoor-simple .btn-mini { min-height: 44px; font-size: 0.88rem; padding: 6px 12px; }
+    body.outdoor-simple .task-title-text { font-size: 1.26rem; line-height: 1.4; }
+    body.outdoor-simple .task-checkbox { width: 34px; height: 34px; }
+    body.outdoor-simple .btn-mini { min-height: 46px; font-size: 0.9rem; padding: 6px 13px; }
     body.outdoor-simple .secondary-meta { display: none !important; }
 
     .task-top-row { display: flex; align-items: flex-start; gap: 11px; }
@@ -586,16 +602,15 @@
     }
     .badge-pin { background: var(--gold-100); color: var(--gold-600); border: 1px solid var(--gold-500); }
     .badge-phase { background: var(--navy-100); color: var(--navy-900); border: 1px solid #bfdbfe; }
-    .badge-prio-urgent { background: #dc2626; color: #fff; }
-    .badge-prio-high { background: #ea580c; color: #fff; }
-    .badge-prio-normal { background: var(--navy-800); color: var(--gold-400); }
+    .badge-prio-high { background: #dc2626; color: #fff; }
+    .badge-prio-medium { background: var(--navy-800); color: var(--gold-400); }
     .badge-prio-low { background: #64748b; color: #fff; }
     .badge-ball-self { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .badge-ball-wait { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
     .badge-safety { background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
     .badge-due-normal { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .badge-due-green { background: #10b981; color: #fff; }
-    .badge-due-yellow { background: #f59e0b; color: #0B192E; }
+    .badge-due-yellow { background: #f59e0b; color: #0a1528; }
     .badge-due-red { background: #ef4444; color: #fff; }
     .badge-recur { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
 
@@ -640,7 +655,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 15, 29, 0.74);
+      background: rgba(6, 13, 26, 0.76);
       z-index: 60;
       display: flex;
       align-items: center;
@@ -702,12 +717,16 @@
       padding: 4px;
       border-radius: 10px;
     }
+    .tab-bar.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
     .tab-btn {
       min-height: 40px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 900;
       color: #475569;
+      padding: 4px 6px;
     }
     .tab-btn.active {
       background: var(--navy-900);
@@ -796,27 +815,27 @@
     #printArea { display: none; }
 
     @media print {
-      body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt !important; }
+      body { background: #ffffff !important; color: #000000 !important; font-size: 10pt !important; }
       #authGate, #appShell, .modal-backdrop, .toast-stack { display: none !important; }
       #printArea { display: block !important; width: 100%; }
       @page { size: A4 portrait; margin: 12mm; }
       .print-header {
-        border-bottom: 3px solid #0B192E;
+        border-bottom: 3px solid #0a1528;
         padding-bottom: 8px;
         margin-bottom: 12px;
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
       }
-      .print-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9pt; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 8.8pt; }
       .print-table th {
-        background: #0B192E !important;
+        background: #0a1528 !important;
         color: #ffffff !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
         padding: 6px 7px;
         text-align: left;
-        border: 1px solid #0B192E;
+        border: 1px solid #0a1528;
       }
       .print-table td { padding: 6px 7px; border: 1px solid #cbd5e1; vertical-align: top; }
       .print-photo-thumb { width: 88px; height: 66px; object-fit: cover; border: 1px solid #94a3b8; margin: 3px 4px 0 0; }
@@ -836,35 +855,41 @@
           <div class="brand-svg-fallback" data-svg-brand="1"></div>
         </div>
         <div class="auth-title">HIROタスク</div>
-        <div class="auth-sub">承認制・現場施工タスク管理システム</div>
+        <div class="auth-sub">承認制・施工管理タスクシステム（HIROtasuku）</div>
+        <div id="authCloudStatusPill" class="auth-cloud-pill">☁️ クラウド承認接続確認中...</div>
       </div>
 
       <div class="auth-body">
-        <!-- 初回起動：初期管理者セットアップ画面 -->
+        <!-- 起動時チェック中 -->
+        <div id="authLoadingPane" style="text-align:center; padding:18px 0; font-size:0.88rem; font-weight:800; color:var(--navy-800);">
+          認証状態を確認しています...
+        </div>
+
+        <!-- 初回起動：初期管理者（オーナー）セットアップ -->
         <div id="authSetupPane" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
           <div style="background:var(--gold-100); border:1.5px solid var(--gold-500); border-radius:10px; padding:10px; font-size:0.8rem; color:var(--navy-900); font-weight:800;">
-            👑 初回起動のため、初期管理者（オーナー）を登録してください。登録後、利用者の承認管理が可能になります。
+            👑 初期管理者（オーナー）セットアップ：まだ管理者が登録されていません。代表者アカウントを作成すると、全スマホからの利用申請を承認できるようになります。
           </div>
           <form onsubmit="handleAdminSetup(event)" style="display:flex; flex-direction:column; gap:10px;">
             <div>
               <label class="field-label" for="setupAdminName">管理者氏名（必須）</label>
-              <input type="text" id="setupAdminName" class="input-field" placeholder="例：HIRO（管理者）" required />
+              <input type="text" id="setupAdminName" class="input-field" placeholder="例：HIRO（代表）" required />
             </div>
             <div>
-              <label class="field-label" for="setupAdminId">ログインID（英数字・メール等）</label>
+              <label class="field-label" for="setupAdminId">ログインID（英数字・メールアドレス等）</label>
               <input type="text" id="setupAdminId" class="input-field" placeholder="例：hiro" required />
             </div>
             <div class="form-grid-2">
               <div>
-                <label class="field-label" for="setupAdminPass">パスコード（4〜16桁）</label>
-                <input type="password" id="setupAdminPass" class="input-field" minlength="4" maxlength="16" placeholder="4〜16桁" required />
+                <label class="field-label" for="setupAdminPass">パスコード（4〜12桁）</label>
+                <input type="password" id="setupAdminPass" class="input-field" minlength="4" maxlength="12" placeholder="4〜12桁" required />
               </div>
               <div>
                 <label class="field-label" for="setupAdminPin">管理PIN（4桁）</label>
                 <input type="text" id="setupAdminPin" class="input-field" value="0617" maxlength="4" pattern="[0-9]{4}" required />
               </div>
             </div>
-            <button type="submit" class="btn-header btn-gold" style="width:100%; min-height:46px; font-size:0.95rem;">
+            <button type="submit" id="btnSetupSubmit" class="btn-header btn-gold" style="width:100%; min-height:46px; font-size:0.95rem;">
               👑 初期管理者として登録・ログイン
             </button>
           </form>
@@ -908,8 +933,8 @@
                 <input type="text" id="applyLoginId" class="input-field" placeholder="例：yamada" required />
               </div>
               <div>
-                <label class="field-label" for="applyPass">パスコード（4〜16桁）</label>
-                <input type="password" id="applyPass" class="input-field" minlength="4" maxlength="16" placeholder="4〜16桁" required />
+                <label class="field-label" for="applyPass">パスコード（4〜12桁）</label>
+                <input type="password" id="applyPass" class="input-field" minlength="4" maxlength="12" placeholder="4〜12桁" required />
               </div>
             </div>
             <button type="submit" class="btn-header btn-gold" style="width:100%; min-height:46px; font-size:0.95rem;">
@@ -922,9 +947,9 @@
         <div id="authPendingPane" class="hidden" style="text-align:center; display:flex; flex-direction:column; gap:12px; padding:8px 0;">
           <div style="font-size:2.4rem;">⏳</div>
           <div style="font-size:1.05rem; font-weight:900; color:var(--navy-900);">管理者承認待ちです</div>
-          <p id="pendingUserInfoText" style="font-size:0.84rem; color:var(--text-sub); line-height:1.6;"></p>
+          <p id="pendingUserInfoText" style="font-size:0.84rem; color:var(--text-sub); line-height:1.6; white-space:pre-line;"></p>
           <button type="button" class="btn-header btn-gold" style="width:100%; min-height:46px;" onclick="recheckPendingStatus()">
-            🔄 承認状況を再確認する
+            🔄 承認状況を再確認
           </button>
           <button type="button" class="btn-tool" style="width:100%;" onclick="returnToLoginFromPending()">
             ログイン画面へ戻る
@@ -967,7 +992,7 @@
           <button type="button" class="btn-header btn-navy-ghost" onclick="openTemplateModal('apply')" title="テンプレート">
             <span>📋 テンプレート</span>
           </button>
-          <button type="button" id="btnAdminPanelHeader" class="btn-header btn-gold hidden" onclick="openAdminModal()" title="承認管理">
+          <button type="button" id="btnAdminPanelHeader" class="btn-header btn-gold hidden" onclick="requestAdminPanelOpen()" title="承認管理">
             <span>👑 承認管理</span>
             <span id="headerPendingCount" class="alert-count-pill hidden">0</span>
           </button>
@@ -991,7 +1016,7 @@
             <span style="font-size:0.78rem; font-weight:900; color:var(--gold-400);">▶ マイ工事選択</span>
             <label style="font-size:0.74rem; color:#cbd5e1; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
               <input type="checkbox" id="toggleArchivedProjects" onchange="toggleShowArchived(this.checked)" />
-              <span>📦 アーカイブ表示</span>
+              <span>📦 完了工事アーカイブ</span>
             </label>
           </div>
           <button type="button" class="btn-header btn-gold" style="min-height:38px; padding:5px 12px;" onclick="openProjectModal()">
@@ -1000,10 +1025,10 @@
         </div>
 
         <div id="projectChipsContainer" class="project-chips-scroll"></div>
-        <div id="selectedProjectHeader" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; margin-top:8px; border-top:1px solid rgba(243,214,119,0.3);"></div>
+        <div id="selectedProjectHeader" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; margin-top:8px; border-top:1px solid rgba(243,215,120,0.3);"></div>
       </section>
 
-      <!-- 2. KPI DASHBOARD STRIP -->
+      <!-- 2. KPI DASHBOARD STRIP (未完了 / 期限超過 / 相手待ち / 安全注意) -->
       <section class="kpi-strip" id="kpiStrip"></section>
 
       <!-- 3. COLLAPSIBLE TASK REGISTRATION PANEL -->
@@ -1031,14 +1056,14 @@
               <span style="color:var(--gold-600); font-size:0.72rem;">マイクで音声入力可</span>
             </label>
             <div class="input-with-mic">
-              <input type="text" id="newTaskTitle" class="input-field" placeholder="例：3階スラブ配筋検査の是正確認・写真撮影" required />
+              <input type="text" id="newTaskTitle" class="input-field" placeholder="例：外壁タイル打診検査の是正確認・写真撮影" required />
               <button type="button" id="btnMicNewTitle" class="btn-mic" onclick="toggleVoiceInput('newTaskTitle', 'btnMicNewTitle')" title="音声入力">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
               </button>
             </div>
           </div>
 
-          <!-- Deadline + 7 Presets & Assignee -->
+          <!-- Deadline + Presets & Assignee -->
           <div class="form-grid-2">
             <div>
               <label class="field-label" for="newTaskDueDate">期限日（2日前:緑 / 1日前:黄 / 当日・超過:赤）</label>
@@ -1046,9 +1071,8 @@
               <div class="chip-row" id="duePresetChips">
                 <button type="button" class="chip-btn" data-preset="today" onclick="applyDatePreset('today')">今日</button>
                 <button type="button" class="chip-btn" data-preset="tomorrow" onclick="applyDatePreset('tomorrow')">明日</button>
-                <button type="button" class="chip-btn" data-preset="in2" onclick="applyDatePreset('in2')">2日後</button>
                 <button type="button" class="chip-btn" data-preset="in3" onclick="applyDatePreset('in3')">3日後</button>
-                <button type="button" class="chip-btn" data-preset="in7" onclick="applyDatePreset('in7')">1週間後</button>
+                <button type="button" class="chip-btn" data-preset="weekend" onclick="applyDatePreset('weekend')">今週末</button>
                 <button type="button" class="chip-btn" data-preset="monthEnd" onclick="applyDatePreset('monthEnd')">今月末</button>
                 <button type="button" class="chip-btn danger" data-preset="clear" onclick="applyDatePreset('clear')">クリア</button>
               </div>
@@ -1075,9 +1099,8 @@
             <div>
               <label class="field-label" for="newTaskPriority">優先度</label>
               <select id="newTaskPriority" class="select-field">
-                <option value="urgent">🔥 至急</option>
                 <option value="high">▲ 高</option>
-                <option value="normal" selected>● 標準</option>
+                <option value="medium" selected>● 中</option>
                 <option value="low">▼ 低</option>
               </select>
             </div>
@@ -1095,7 +1118,7 @@
 
           <!-- Initial Memo (Voice) -->
           <div>
-            <label class="field-label" for="newTaskMemo">初期備考メモ（任意・音声入力可）</label>
+            <label class="field-label" for="newTaskMemo">備考メモ（任意・音声入力可）</label>
             <div class="input-with-mic">
               <input type="text" id="newTaskMemo" class="input-field" placeholder="現場の注意点や指示メモがあれば入力..." />
               <button type="button" id="btnMicNewMemo" class="btn-mic" onclick="toggleVoiceInput('newTaskMemo', 'btnMicNewMemo')" title="備考音声入力">
@@ -1109,8 +1132,8 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
               <select id="newTaskRecurrence" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" title="繰り返し">
                 <option value="none">🔁 繰り返しなし</option>
+                <option value="daily">🔁 毎日</option>
                 <option value="weekly">🔁 毎週</option>
-                <option value="biweekly">🔁 隔週</option>
                 <option value="monthly">🔁 毎月</option>
               </select>
 
@@ -1139,13 +1162,13 @@
           <h2 class="section-title" id="activeTaskListHeading">進行中タスク一覧</h2>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" id="btnOutdoorMode" class="btn-tool" style="min-height:40px; font-size:0.78rem;" onclick="toggleOutdoorSimpleMode()">
-              <span>👁 シンプル拡大</span>
+              <span>👁 屋外シンプル拡大</span>
             </button>
             <button type="button" class="btn-tool" style="min-height:40px; font-size:0.78rem;" onclick="openBriefingModal('share')">
-              <span>💬 共有文作成</span>
+              <span>💬 LINE共有文</span>
             </button>
             <button type="button" class="btn-tool navy" style="min-height:40px; font-size:0.78rem;" onclick="exportProjectPDF()">
-              <span>📄 PDF出力</span>
+              <span>📄 A4帳票PDF</span>
             </button>
           </div>
         </div>
@@ -1161,11 +1184,12 @@
           </select>
 
           <select id="filterModeSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()">
-            <option value="all">表示: すべて</option>
-            <option value="alerts">🚨 アラートのみ</option>
-            <option value="urgentHigh">🔥 至急・高のみ</option>
-            <option value="safety">⚠️ 安全/KYのみ</option>
-            <option value="waitingBall">⏳ 相手待ちのみ</option>
+            <option value="all">絞込: すべて</option>
+            <option value="overdue">🚨 期限超過・本日</option>
+            <option value="alerts">⚠️ 期限アラート全般</option>
+            <option value="safety">🦺 安全/KYタグあり</option>
+            <option value="waitingBall">⏳ 相手待ちボール</option>
+            <option value="pinned">📌 ピン留めのみ</option>
           </select>
 
           <select id="filterPhaseSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()"></select>
@@ -1196,44 +1220,88 @@
   </div>
 
   <!-- =========================================================================
-       MODAL 1: ADMIN APPROVAL PANEL & CLOUD SYNC ("👑 承認管理")
+       MODAL 0: ADMIN PIN VERIFICATION ("🔑 管理PIN認証")
+       ========================================================================= -->
+  <div id="adminPinModal" class="modal-backdrop hidden" style="z-index:80;" onclick="if(event.target===this) closeAdminPinModal()">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-header">
+        <h3 style="font-size:1rem; font-weight:900;">🔑 管理者PIN確認</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeAdminPinModal()">×</button>
+      </div>
+      <form onsubmit="verifyAdminPinSubmit(event)">
+        <div class="modal-body">
+          <p style="font-size:0.82rem; color:var(--text-sub);">承認管理パネルを開くには、4桁の管理PINを入力してください。</p>
+          <input type="password" id="adminPinCheckInput" class="input-field" maxlength="4" inputmode="numeric" placeholder="4桁のPINを入力" required style="text-align:center; font-size:1.3rem; letter-spacing:0.35em;" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-tool" onclick="closeAdminPinModal()">キャンセル</button>
+          <button type="submit" class="btn-header btn-gold">確認して開く</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1: ADMIN APPROVAL PANEL, CLOUD CONFIG & PIN CHANGE ("👑 承認管理")
        ========================================================================= -->
   <div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAdminModal()">
-    <div class="modal-box" style="max-width:720px;">
+    <div class="modal-box" style="max-width:740px;">
       <div class="modal-header">
         <div>
-          <div style="font-size:0.7rem; font-weight:800; color:var(--gold-400);">ADMIN APPROVAL & CLOUD SYNC</div>
-          <h3 style="font-size:1.05rem; font-weight:900;">👑 利用者承認管理・クラウド連携</h3>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--gold-400);">ADMIN APPROVAL & FIREBASE RTDB SYNC</div>
+          <h3 style="font-size:1.05rem; font-weight:900;">👑 承認管理パネル</h3>
         </div>
         <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeAdminModal()">×</button>
       </div>
       <div class="modal-body">
-        <div class="tab-bar">
-          <button type="button" id="adminTabUsersBtn" class="tab-btn active" onclick="switchAdminTab('users')">👥 申請・アカウント一覧</button>
-          <button type="button" id="adminTabCloudBtn" class="tab-btn" onclick="switchAdminTab('cloud')">☁️ クラウド承認連携設定</button>
+        <div class="tab-bar cols-3">
+          <button type="button" id="adminTabUsersBtn" class="tab-btn active" onclick="switchAdminTab('users')">👥 ユーザー承認一覧</button>
+          <button type="button" id="adminTabCloudBtn" class="tab-btn" onclick="switchAdminTab('cloud')">☁️ クラウド連携設定</button>
+          <button type="button" id="adminTabPinBtn" class="tab-btn" onclick="switchAdminTab('pin')">🔑 管理PIN変更</button>
         </div>
 
-        <!-- ユーザー一覧 -->
+        <!-- TAB 1: ユーザー承認一覧 -->
         <div id="adminUsersPane" style="display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
             <span id="adminUsersSummary" style="font-size:0.82rem; font-weight:900; color:var(--navy-900);"></span>
-            <button type="button" class="btn-tool" style="min-height:36px; font-size:0.76rem;" onclick="refreshCloudUsers()">🔄 最新状態に同期</button>
+            <button type="button" class="btn-tool gold" style="min-height:38px; font-size:0.78rem;" onclick="refreshCloudUsers()">🔄 最新申請を取得</button>
           </div>
-          <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto;"></div>
+          <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:390px; overflow-y:auto;"></div>
         </div>
 
-        <!-- Firebase Realtime Database REST URL 設定 -->
+        <!-- TAB 2: クラウド連携設定 -->
         <div id="adminCloudPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px; font-size:0.82rem; color:var(--text-sub); line-height:1.6;">
-            複数端末（社員・協力会社のスマホ）から利用申請を受け取り、管理者のスマホからリアルタイム承認する場合は、Firebase Realtime Database の URL を設定してください（外部スクリプト不要・標準 fetch 通信で動作します）。未設定時は端末内ローカル承認モードで動作します。
-          </div>
+          <div id="cloudConfigStatusBox" style="background:var(--alert-green-bg); border:1.5px solid var(--alert-green-border); border-radius:10px; padding:11px; font-size:0.82rem; font-weight:800; color:#065f46;"></div>
           <div>
-            <label class="field-label" for="cloudDbUrlInput">Firebase Realtime Database URL（任意）</label>
-            <input type="url" id="cloudDbUrlInput" class="input-field" placeholder="例：https://hiro-tasuku-default-rtdb.firebaseio.com" />
+            <label class="field-label" for="cloudDbUrlInput">Firebase Realtime Database URL</label>
+            <input type="url" id="cloudDbUrlInput" class="input-field" placeholder="https://hirotasuku-f6d4d-default-rtdb.firebaseio.com" />
           </div>
-          <div style="display:flex; gap:8px; justify-content:flex-end;">
-            <button type="button" class="btn-tool" onclick="clearCloudDbUrl()">ローカルモードに戻す</button>
-            <button type="button" class="btn-header btn-gold" onclick="saveCloudDbUrl()">設定を保存して同期</button>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="cloudEnabledCheckbox" />
+            <span>☁️ Firebase クラウド承認モードを有効にする（OFFでローカル専用モード）</span>
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-tool" onclick="testFirebaseConnection()">📡 接続テスト</button>
+            <button type="button" class="btn-tool" onclick="resetDefaultFirebaseConfig()">初期設定に戻す</button>
+            <button type="button" class="btn-header btn-gold" onclick="saveCloudConfigFromAdmin()">設定を保存</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: 管理PIN変更 -->
+        <div id="adminPinPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <p style="font-size:0.82rem; color:var(--text-sub);">承認管理パネルを開くための4桁の管理PINを変更できます。</p>
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="newAdminPinInput">新しい管理PIN（数字4桁）</label>
+              <input type="password" id="newAdminPinInput" class="input-field" maxlength="4" inputmode="numeric" placeholder="例：1234" />
+            </div>
+            <div>
+              <label class="field-label" for="confirmAdminPinInput">確認用（もう一度入力）</label>
+              <input type="password" id="confirmAdminPinInput" class="input-field" maxlength="4" inputmode="numeric" placeholder="例：1234" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn-header btn-gold" onclick="saveNewAdminPin()">🔑 管理PINを変更する</button>
           </div>
         </div>
       </div>
@@ -1288,9 +1356,8 @@
             <div>
               <label class="field-label" for="editTaskPriority">優先度</label>
               <select id="editTaskPriority" class="select-field">
-                <option value="urgent">🔥 至急</option>
                 <option value="high">▲ 高</option>
-                <option value="normal">● 標準</option>
+                <option value="medium">● 中</option>
                 <option value="low">▼ 低</option>
               </select>
             </div>
@@ -1302,8 +1369,8 @@
               <label class="field-label" for="editTaskRecurrence">繰り返し周期</label>
               <select id="editTaskRecurrence" class="select-field">
                 <option value="none">なし</option>
+                <option value="daily">毎日</option>
                 <option value="weekly">毎週</option>
-                <option value="biweekly">隔週</option>
                 <option value="monthly">毎月</option>
               </select>
             </div>
@@ -1398,9 +1465,14 @@
       <div class="modal-body">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:#f1f5f9; padding:8px; border-radius:10px;">
           <button type="button" class="chip-btn active" id="toolPenRed" onclick="setMarkupTool('penRed')">🖊 赤ペン</button>
-          <button type="button" class="chip-btn" id="toolCircleRed" onclick="setMarkupTool('circleRed')">⭕ 赤丸</button>
-          <button type="button" class="chip-btn" id="toolArrowRed" onclick="setMarkupTool('arrowRed')">↗ 赤矢印</button>
+          <button type="button" class="chip-btn" id="toolCircleRed" onclick="setMarkupTool('circleRed')">⭕ 丸囲み</button>
+          <button type="button" class="chip-btn" id="toolArrowRed" onclick="setMarkupTool('arrowRed')">↗ 矢印</button>
           <button type="button" class="chip-btn" id="toolPenYellow" onclick="setMarkupTool('penYellow')">🖍 黄マーカー</button>
+          <select id="markupStrokeWidth" class="select-field" style="min-height:36px; width:auto; font-size:0.76rem; padding:4px 8px;">
+            <option value="0.005">細</option>
+            <option value="0.009" selected>中</option>
+            <option value="0.015">太</option>
+          </select>
           <button type="button" class="chip-btn" onclick="undoMarkupStroke()">↩ 1画戻す</button>
           <button type="button" class="chip-btn danger" onclick="resetMarkupCanvas()">全消去</button>
         </div>
@@ -1414,7 +1486,7 @@
   </div>
 
   <!-- =========================================================================
-       MODAL 4: CREATE / EDIT MY PROJECT ("マイ工事作成・アーカイブ")
+       MODAL 4: CREATE / EDIT MY PROJECT ("マイ工事作成・アーカイブ・削除")
        ========================================================================= -->
   <div id="projectModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProjectModal()">
     <div class="modal-box" style="max-width:540px;">
@@ -1445,7 +1517,6 @@
                 <option value="仮設">仮設</option>
                 <option value="内装">内装</option>
                 <option value="設備">設備</option>
-                <option value="点検">点検</option>
                 <option value="その他">その他</option>
               </select>
             </div>
@@ -1460,6 +1531,7 @@
           </div>
         </div>
         <div class="modal-footer">
+          <button type="button" id="btnDeleteProject" class="btn-tool hidden" style="color:#b91c1c; border-color:#fca5a5; margin-right:auto;" onclick="deleteCurrentEditProject()">削除</button>
           <button type="button" id="btnArchiveProject" class="btn-tool hidden" onclick="toggleArchiveCurrentEditProject()">📦 アーカイブ</button>
           <button type="button" class="btn-tool" onclick="closeProjectModal()">キャンセル</button>
           <button type="submit" class="btn-header btn-gold">保存する</button>
@@ -1486,8 +1558,8 @@
           </select>
         </div>
         <div>
-          <label class="field-label" for="weatherSlideDays">順延日数（1〜14日）</label>
-          <input type="number" id="weatherSlideDays" class="input-field" value="1" min="1" max="14" />
+          <label class="field-label" for="weatherSlideDays">順延日数（1〜30日）</label>
+          <input type="number" id="weatherSlideDays" class="input-field" value="1" min="1" max="30" />
           <div class="chip-row">
             <button type="button" class="chip-btn" onclick="document.getElementById('weatherSlideDays').value=1">+1日</button>
             <button type="button" class="chip-btn" onclick="document.getElementById('weatherSlideDays').value=2">+2日</button>
@@ -1509,13 +1581,13 @@
   <div id="briefingModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBriefingModal()">
     <div class="modal-box" style="max-width:740px;">
       <div class="modal-header">
-        <h3 style="font-size:1.05rem; font-weight:900;">🚨 朝礼アラート一覧 ＆ 💬 LINE共有文作成</h3>
+        <h3 style="font-size:1.05rem; font-weight:900;">🚨 朝礼アラート一覧 ＆ 💬 用途別LINE共有文</h3>
         <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeBriefingModal()">×</button>
       </div>
       <div class="modal-body">
         <div class="tab-bar">
-          <button type="button" id="tabBtnBriefingAlerts" class="tab-btn active" onclick="switchBriefingTab('alerts')">🚨 期限アラート一覧</button>
-          <button type="button" id="tabBtnBriefingShare" class="tab-btn" onclick="switchBriefingTab('share')">💬 LINE・共有文作成</button>
+          <button type="button" id="tabBtnBriefingAlerts" class="tab-btn active" onclick="switchBriefingTab('alerts')">🚨 朝礼アラート一覧</button>
+          <button type="button" id="tabBtnBriefingShare" class="tab-btn" onclick="switchBriefingTab('share')">💬 用途別LINE共有文</button>
         </div>
 
         <div id="briefingAlertsPane" style="display:flex; flex-direction:column; gap:10px;">
@@ -1541,11 +1613,10 @@
             <div>
               <label class="field-label" for="shareFormatSelect">用途別プリセット</label>
               <select id="shareFormatSelect" class="select-field" onchange="generateShareText()">
-                <option value="morning">朝礼・アラート報告</option>
-                <option value="subcontractor">協力会社への指示</option>
-                <option value="client">施主・管理組合への報告</option>
-                <option value="assignee">担当者別まとめ</option>
-                <option value="completed">完了報告</option>
+                <option value="morning">朝礼報告用</option>
+                <option value="subcontractor">協力会社への指示用</option>
+                <option value="client">施主・管理組合への報告用（内部メモ除外）</option>
+                <option value="completedToday">本日完了報告用</option>
               </select>
             </div>
           </div>
@@ -1645,7 +1716,7 @@
   </div>
 
   <!-- =========================================================================
-       MODAL 8: CROSS-PROJECT GLOBAL SEARCH ("🔍 横断検索")
+       MODAL 8: CROSS-PROJECT GLOBAL SEARCH ("🔍 全工事横断検索")
        ========================================================================= -->
   <div id="globalSearchModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGlobalSearchModal()">
     <div class="modal-box" style="max-width:700px;">
@@ -1679,7 +1750,7 @@
       </div>
       <div class="modal-body">
         <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px;">
-          <div style="font-size:0.82rem; font-weight:900; color:var(--navy-900); margin-bottom:6px;">IndexedDB ローカル保存容量</div>
+          <div style="font-size:0.82rem; font-weight:900; color:var(--navy-900); margin-bottom:6px;">IndexedDB ローカル保存容量（HIROtasukuDB）</div>
           <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:6px;">
             <div id="storageFillBar" style="height:100%; width:5%; background:linear-gradient(90deg, var(--navy-800), var(--gold-500));"></div>
           </div>
@@ -1687,7 +1758,7 @@
         </div>
 
         <button type="button" class="btn-header btn-gold" style="width:100%;" onclick="exportBackupJSON()">
-          ⬇ 全データ（工事・写真・テンプレート・ユーザー）をJSON保存
+          ⬇ 全データ（工事・タスク・写真・テンプレート）をJSON保存
         </button>
 
         <div style="border-top:1.5px solid #e2e8f0; padding-top:12px; display:flex; flex-direction:column; gap:8px;">
@@ -1713,27 +1784,40 @@
 
   <script>
     /* =========================================================================
-       1. HIGH-DETAIL INLINE SVG FALLBACK (NAVY + DOUBLE GOLD + HIRO TASUKU)
+       1. PRE-CONFIGURED FIREBASE RTDB CONFIG (ZERO EXTERNAL CDN - REST API)
+       ========================================================================= */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCCtmwcLrajgCNh_AyiqV6062MPrBg1lTM",
+      authDomain: "hirotasuku-f6d4d.firebaseapp.com",
+      databaseURL: "https://hirotasuku-f6d4d-default-rtdb.firebaseio.com",
+      projectId: "hirotasuku-f6d4d",
+      storageBucket: "hirotasuku-f6d4d.firebasestorage.app",
+      messagingSenderId: "807508016190",
+      appId: "1:807508016190:web:2d3af7cf00d101f322e56f"
+    };
+
+    /* =========================================================================
+       2. INLINE HIGH-DETAIL BRAND SVG FALLBACK & PWA REGISTRATION
        ========================================================================= */
     const HIRO_TASUKU_FALLBACK_SVG = `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
         <defs>
           <linearGradient id="gGold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#F3D677"/>
-            <stop offset="50%" stop-color="#D4AF37"/>
-            <stop offset="100%" stop-color="#B8860B"/>
+            <stop offset="0%" stop-color="#f3d778"/>
+            <stop offset="50%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#b58d24"/>
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="120" height="120" rx="24" fill="#0B192E"/>
+        <rect x="0" y="0" width="120" height="120" rx="24" fill="#0a1528"/>
         <rect x="6" y="6" width="108" height="108" rx="20" fill="none" stroke="url(#gGold)" stroke-width="3.2"/>
         <rect x="12" y="12" width="96" height="96" rx="15" fill="none" stroke="url(#gGold)" stroke-width="1.3"/>
-        <rect x="36" y="22" width="42" height="48" rx="6" fill="#FFFFFF" stroke="url(#gGold)" stroke-width="2.6"/>
-        <rect x="36" y="22" width="42" height="11" rx="4" fill="url(#gGold)"/>
-        <line x1="44" y1="41" x2="68" y2="41" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
-        <line x1="44" y1="49" x2="68" y2="49" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
-        <line x1="44" y1="57" x2="60" y2="57" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
-        <g transform="translate(81, 31) rotate(35)">
-          <rect x="0" y="0" width="8" height="28" rx="2" fill="#FFFFFF" stroke="url(#gGold)" stroke-width="2"/>
+        <rect x="36" y="21" width="42" height="48" rx="6" fill="#ffffff" stroke="url(#gGold)" stroke-width="2.6"/>
+        <rect x="36" y="21" width="42" height="11" rx="4" fill="url(#gGold)"/>
+        <line x1="44" y1="40" x2="68" y2="40" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="44" y1="48" x2="68" y2="48" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="44" y1="56" x2="60" y2="56" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round"/>
+        <g transform="translate(81, 30) rotate(35)">
+          <rect x="0" y="0" width="8" height="28" rx="2" fill="#ffffff" stroke="url(#gGold)" stroke-width="2"/>
           <polygon points="0,28 8,28 4,35" fill="url(#gGold)"/>
         </g>
         <text x="60" y="88" text-anchor="middle" fill="url(#gGold)" font-family="sans-serif" font-weight="900" font-size="16" letter-spacing="1">HIRO</text>
@@ -1747,16 +1831,16 @@
         el.innerHTML = HIRO_TASUKU_FALLBACK_SVG;
       });
 
-      // Dynamic Web App Manifest pointing to ./icon.png
+      // Dynamic Web App Manifest pointing to absolute ./icon.png
       try {
         const iconUrl = new URL('./icon.png', window.location.href).href;
         const manifest = {
-          name: 'HIROタスク',
+          name: 'HIROtasuku',
           short_name: 'HIROtasuku',
           start_url: './',
           display: 'standalone',
-          background_color: '#0B192E',
-          theme_color: '#0B192E',
+          background_color: '#0a1528',
+          theme_color: '#0a1528',
           icons: [
             { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
             { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
@@ -1766,18 +1850,18 @@
         document.getElementById('dynamicManifest').href = URL.createObjectURL(blob);
       } catch (e) {}
 
-      // Offline Service Worker (Blob URL when served over http/https)
+      // Offline Service Worker (Blob URL for GitHub Pages / HTTPS)
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
         try {
           const swCode = `
-            const CACHE = 'hiro-tasuku-final-v1';
+            const CACHE = 'hirotasuku-offline-v2';
             self.addEventListener('install', e => {
               self.skipWaiting();
               e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './icon.png']).catch(() => {})));
             });
             self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
+              if (e.request.method !== 'GET' || e.request.url.includes('firebaseio.com')) return;
               e.respondWith(
                 caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
                   const copy = res.clone();
@@ -1794,14 +1878,16 @@
 
       const updateNet = () => {
         const b = document.getElementById('networkStatusBadge');
-        if (!b) return;
-        if (navigator.onLine) {
-          b.classList.remove('offline');
-          b.textContent = '● オンライン';
-        } else {
-          b.classList.add('offline');
-          b.textContent = '⚡ オフライン動作中';
+        if (b) {
+          if (navigator.onLine) {
+            b.classList.remove('offline');
+            b.textContent = '● オンライン';
+          } else {
+            b.classList.add('offline');
+            b.textContent = '⚡ オフライン動作中';
+          }
         }
+        updateAuthCloudPill();
       };
       window.addEventListener('online', updateNet);
       window.addEventListener('offline', updateNet);
@@ -1809,14 +1895,14 @@
     }
 
     /* =========================================================================
-       2. CONSTANTS & APPLICATION STATE
+       3. CONSTANTS & APPLICATION STATE
        ========================================================================= */
-    const PHASES = ['未設定', '事前準備', '仮設', '本体施工', '是正対応', '検査立会い', '完了書類', '連絡調整'];
-    const BALL_STATUSES = ['自社対応中', '施主・設計確認待ち', '職人・業者回答待ち', '資材納期待ち', '保留'];
+    const PHASES = ['準備・計画', '仮設・足場', '躯体・下地', '防水・外壁', '塗装・仕上', '検査・是正', '引渡・精算'];
+    const BALL_STATUSES = ['自社対応中', '施主・管理組合待ち', '設計・監理待ち', '協力会社・職人待ち', '資材・メーカー待ち', '役所・関係機関待ち'];
     const SAFETY_TAGS = ['高所・足場', '火気使用', '重機・揚重', '立入制限', '近隣配慮', '騒音・振動', '雨天注意', '搬入時間制限'];
-    const PRIORITY_WEIGHT = { urgent: 4, high: 3, normal: 2, low: 1 };
-    const PRIORITY_LABELS = { urgent: '🔥 至急', high: '▲ 高', normal: '● 標準', low: '▼ 低' };
-    const RECURRENCE_LABELS = { none: 'なし', weekly: '毎週', biweekly: '隔週', monthly: '毎月' };
+    const PRIORITY_WEIGHT = { high: 3, medium: 2, low: 1 };
+    const PRIORITY_LABELS = { high: '▲ 高', medium: '● 中', low: '▼ 低' };
+    const RECURRENCE_LABELS = { none: 'なし', daily: '毎日', weekly: '毎週', monthly: '毎月' };
 
     let appState = {
       projects: [],
@@ -1830,12 +1916,15 @@
       showCompleted: true,
       outdoorSimple: false
     };
+
     let appTemplates = [];
-    let appUsers = [];
+    let appUsers = []; // ローカルキャッシュ兼ローカルモード用ユーザー一覧
     let appSettings = {
-      currentUserId: null,
-      pendingUserId: null,
-      cloudDbUrl: ''
+      currentUserKey: null,
+      pendingUserKey: null,
+      cloudEnabled: true,
+      cloudDbUrl: DEFAULT_FIREBASE_CONFIG.databaseURL,
+      adminPinHash: null // 初回セットアップ時に設定（初期値 0617）
     };
 
     let selectedNewSafetyTags = new Set();
@@ -1859,9 +1948,125 @@
     let createPanelOpen = true;
 
     /* =========================================================================
-       3. INDEXEDDB STORAGE ("HIROTasukuFinalDB", v1)
+       4. CRYPTO HASHING & FIREBASE-SAFE KEY ENCODING
        ========================================================================= */
-    const DB_NAME = 'HIROTasukuFinalDB';
+    function encodeUserKey(loginId) {
+      const normalized = String(loginId || '').trim().toLowerCase();
+      const bytes = new TextEncoder().encode(normalized);
+      let hex = 'u_';
+      for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, '0');
+      }
+      return hex;
+    }
+
+    async function hashSecret(str) {
+      const text = 'hirotasuku_salt_v1::' + String(str || '');
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(text);
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      // 非HTTPS環境用フォールバック（決定的ハッシュ）
+      let h1 = 0xdeadbeef ^ text.length, h2 = 0x41c6ce57 ^ text.length;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    /* =========================================================================
+       5. FIREBASE REALTIME DATABASE REST API CLIENT (ZERO EXTERNAL SDK)
+       ========================================================================= */
+    function getActiveDbBaseUrl() {
+      const url = (appSettings.cloudDbUrl || DEFAULT_FIREBASE_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
+      return url;
+    }
+
+    function isCloudModeActive() {
+      return Boolean(appSettings.cloudEnabled && getActiveDbBaseUrl());
+    }
+
+    async function fbRequest(path, method = 'GET', body = null) {
+      if (!isCloudModeActive() || !navigator.onLine) return { ok: false, offline: true, data: null };
+      const url = `${getActiveDbBaseUrl()}/hirotasuku_auth/${path}.json`;
+      try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (body !== null) opts.body = JSON.stringify(body);
+        const res = await fetch(url, opts);
+        if (!res.ok) return { ok: false, status: res.status, data: null };
+        const data = await res.json();
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, error: e.message, data: null };
+      }
+    }
+
+    async function fetchCloudUsers() {
+      const res = await fbRequest('users', 'GET');
+      if (!res.ok) return null;
+      const obj = res.data || {};
+      const list = Object.values(obj).filter(u => u && u.key);
+      // ローカルキャッシュ更新
+      appUsers = list;
+      await saveAllToStorage();
+      return list;
+    }
+
+    async function putCloudUser(userObj) {
+      const idx = appUsers.findIndex(u => u.key === userObj.key);
+      if (idx === -1) appUsers.push(userObj);
+      else appUsers[idx] = userObj;
+      await saveAllToStorage();
+      if (isCloudModeActive() && navigator.onLine) {
+        return await fbRequest(`users/${userObj.key}`, 'PUT', userObj);
+      }
+      return { ok: true, localOnly: true };
+    }
+
+    async function deleteCloudUser(userKey) {
+      appUsers = appUsers.filter(u => u.key !== userKey);
+      await saveAllToStorage();
+      if (isCloudModeActive() && navigator.onLine) {
+        return await fbRequest(`users/${userKey}`, 'DELETE');
+      }
+      return { ok: true, localOnly: true };
+    }
+
+    async function syncCloudAdminPin() {
+      if (!isCloudModeActive() || !navigator.onLine) return;
+      const res = await fbRequest('meta/adminPinHash', 'GET');
+      if (res.ok && res.data) {
+        appSettings.adminPinHash = res.data;
+        await saveAllToStorage();
+      }
+    }
+
+    function updateAuthCloudPill() {
+      const pill = document.getElementById('authCloudStatusPill');
+      if (!pill) return;
+      if (!isCloudModeActive()) {
+        pill.className = 'auth-cloud-pill offline';
+        pill.textContent = '📱 ローカル承認モード';
+      } else if (navigator.onLine) {
+        pill.className = 'auth-cloud-pill';
+        pill.textContent = '☁️ クラウド承認接続済（hirotasuku-f6d4d）';
+      } else {
+        pill.className = 'auth-cloud-pill offline';
+        pill.textContent = '⚡ オフライン（ローカルキャッシュ認証）';
+      }
+    }
+
+    /* =========================================================================
+       6. INDEXEDDB STORAGE ("HIROtasukuDB", v1)
+       ========================================================================= */
+    const DB_NAME = 'HIROtasukuDB';
     const DB_VERSION = 1;
     let db = null;
 
@@ -1874,7 +2079,7 @@
           if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
           if (!d.objectStoreNames.contains('tasks')) d.createObjectStore('tasks', { keyPath: 'id' });
           if (!d.objectStoreNames.contains('templates')) d.createObjectStore('templates', { keyPath: 'id' });
-          if (!d.objectStoreNames.contains('users')) d.createObjectStore('users', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('authCache')) d.createObjectStore('authCache', { keyPath: 'key' });
           if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings');
         };
         req.onsuccess = (e) => { db = e.target.result; resolve(db); };
@@ -1888,14 +2093,15 @@
         title: t.title || '',
         assignee: t.assignee || '未設定',
         dueDate: t.dueDate || '',
-        phase: PHASES.includes(t.phase) ? t.phase : '未設定',
-        priority: PRIORITY_WEIGHT[t.priority] ? t.priority : 'normal',
-        ball: BALL_STATUSES.includes(t.ball) ? t.ball : '自社対応中',
+        phase: PHASES.includes(t.phase) ? t.phase : PHASES[0],
+        priority: PRIORITY_WEIGHT[t.priority] ? t.priority : 'medium',
+        ball: BALL_STATUSES.includes(t.ball) ? t.ball : BALL_STATUSES[0],
         ballUpdatedAt: t.ballUpdatedAt || t.updatedAt || Date.now(),
         safetyTags: Array.isArray(t.safetyTags) ? t.safetyTags : [],
         recurrence: RECURRENCE_LABELS[t.recurrence] ? t.recurrence : 'none',
         pinned: Boolean(t.pinned),
         completed: Boolean(t.completed),
+        completedDate: t.completedDate || '',
         subtasks: Array.isArray(t.subtasks) ? t.subtasks : [],
         memos: Array.isArray(t.memos) ? t.memos : [],
         photos: Array.isArray(t.photos) ? t.photos : [],
@@ -1909,11 +2115,11 @@
         const database = db || await openDB();
         if (database) {
           await new Promise((resolve) => {
-            const tx = database.transaction(['projects', 'tasks', 'templates', 'users', 'settings'], 'readwrite');
+            const tx = database.transaction(['projects', 'tasks', 'templates', 'authCache', 'settings'], 'readwrite');
             const pStore = tx.objectStore('projects');
             const tStore = tx.objectStore('tasks');
             const tplStore = tx.objectStore('templates');
-            const uStore = tx.objectStore('users');
+            const uStore = tx.objectStore('authCache');
             const sStore = tx.objectStore('settings');
 
             pStore.clear(); tStore.clear(); tplStore.clear(); uStore.clear();
@@ -1924,7 +2130,7 @@
               (tasks || []).forEach(t => tStore.put({ ...normalizeTask(t), projectId: proj.id }));
             });
             appTemplates.forEach(tpl => tplStore.put(tpl));
-            appUsers.forEach(u => uStore.put(u));
+            appUsers.forEach(u => { if (u && u.key) uStore.put(u); });
             sStore.put({
               selectedProjectId: appState.selectedProjectId,
               showArchived: appState.showArchived,
@@ -1941,7 +2147,7 @@
       } catch (e) {}
 
       try {
-        localStorage.setItem('hiro_tasuku_final_fb', JSON.stringify({ appState, appTemplates, appUsers, appSettings }));
+        localStorage.setItem('hirotasuku_backup_v2', JSON.stringify({ appState, appTemplates, appUsers, appSettings }));
       } catch (e) {}
       updateStorageIndicator();
     }
@@ -1951,26 +2157,24 @@
         const database = db || await openDB();
         if (database) {
           const loaded = await new Promise((resolve) => {
-            const tx = database.transaction(['projects', 'tasks', 'templates', 'users', 'settings'], 'readonly');
+            const tx = database.transaction(['projects', 'tasks', 'templates', 'authCache', 'settings'], 'readonly');
             const pReq = tx.objectStore('projects').getAll();
             const tReq = tx.objectStore('tasks').getAll();
             const tplReq = tx.objectStore('templates').getAll();
-            const uReq = tx.objectStore('users').getAll();
+            const uReq = tx.objectStore('authCache').getAll();
             const sReq = tx.objectStore('settings').get('appConfig');
 
-            tx.oncomplete = () => {
-              resolve({
-                projs: pReq.result || [],
-                tasks: tReq.result || [],
-                tpls: tplReq.result || [],
-                users: uReq.result || [],
-                cfg: sReq.result || null
-              });
-            };
+            tx.oncomplete = () => resolve({
+              projs: pReq.result || [],
+              tasks: tReq.result || [],
+              tpls: tplReq.result || [],
+              users: uReq.result || [],
+              cfg: sReq.result || null
+            });
             tx.onerror = () => resolve(null);
           });
 
-          if (loaded && (loaded.projs.length > 0 || loaded.users.length > 0)) {
+          if (loaded && (loaded.projs.length > 0 || loaded.users.length > 0 || loaded.cfg)) {
             loaded.projs.forEach(p => {
               p.tasks = loaded.tasks.filter(t => t.projectId === p.id).map(normalizeTask);
             });
@@ -1983,9 +2187,11 @@
               appState.sortBy = loaded.cfg.sortBy || 'dueDate';
               appState.showCompleted = loaded.cfg.showCompleted !== false;
               appState.outdoorSimple = Boolean(loaded.cfg.outdoorSimple);
-              appSettings.currentUserId = loaded.cfg.currentUserId || null;
-              appSettings.pendingUserId = loaded.cfg.pendingUserId || null;
-              appSettings.cloudDbUrl = loaded.cfg.cloudDbUrl || '';
+              appSettings.currentUserKey = loaded.cfg.currentUserKey || null;
+              appSettings.pendingUserKey = loaded.cfg.pendingUserKey || null;
+              appSettings.cloudEnabled = loaded.cfg.cloudEnabled !== false;
+              appSettings.cloudDbUrl = loaded.cfg.cloudDbUrl || DEFAULT_FIREBASE_CONFIG.databaseURL;
+              appSettings.adminPinHash = loaded.cfg.adminPinHash || null;
             }
             return;
           }
@@ -1993,7 +2199,7 @@
       } catch (e) {}
 
       try {
-        const raw = localStorage.getItem('hiro_tasuku_final_fb');
+        const raw = localStorage.getItem('hirotasuku_backup_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.appState) appState = { ...appState, ...parsed.appState };
@@ -2019,7 +2225,7 @@
         const bytes = new Blob([JSON.stringify({ appState, appTemplates, appUsers })]).size;
         const mb = (bytes / (1024 * 1024)).toFixed(2);
         const pct = Math.min(100, Math.max(4, Math.round((bytes / (50 * 1024 * 1024)) * 100)));
-        textEl.textContent = `${mb} MB 使用中（全工事・写真・ユーザーデータ保護済）`;
+        textEl.textContent = `${mb} MB 使用中（全工事・写真・テンプレート保護済）`;
         barEl.style.width = `${pct}%`;
       } catch (e) {
         textEl.textContent = 'ローカル保護中';
@@ -2027,37 +2233,16 @@
     }
 
     /* =========================================================================
-       4. APPROVAL-BASED AUTHENTICATION & OPTIONAL FIREBASE REST SYNC
+       7. AUTH GATE & APPROVAL WORKFLOW
        ========================================================================= */
-    async function syncUsersWithCloud(pushLocal = false) {
-      const baseUrl = (appSettings.cloudDbUrl || '').trim().replace(/\/+$/, '');
-      if (!baseUrl || !navigator.onLine) return;
-      const endpoint = `${baseUrl}/hiro_tasuku_users.json`;
-      try {
-        if (pushLocal) {
-          const payload = {};
-          appUsers.forEach(u => { payload[u.id] = u; });
-          await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        } else {
-          const res = await fetch(endpoint);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && typeof data === 'object') {
-              const cloudList = Object.values(data);
-              cloudList.forEach(cu => {
-                const idx = appUsers.findIndex(u => u.id === cu.id);
-                if (idx === -1) appUsers.push(cu);
-                else if ((cu.updatedAt || 0) >= (appUsers[idx].updatedAt || 0)) appUsers[idx] = cu;
-              });
-              await saveAllToStorage();
-            }
-          }
-        }
-      } catch (e) {}
+    async function evaluateAuthStateOnBoot() {
+      updateAuthCloudPill();
+      if (isCloudModeActive() && navigator.onLine) {
+        await fetchCloudUsers();
+        await syncCloudAdminPin();
+      }
+      document.getElementById('authLoadingPane').classList.add('hidden');
+      renderAuthGate();
     }
 
     function renderAuthGate() {
@@ -2067,8 +2252,10 @@
       const normalPane = document.getElementById('authNormalPane');
       const pendingPane = document.getElementById('authPendingPane');
 
-      const currentUser = appUsers.find(u => u.id === appSettings.currentUserId);
-      if (currentUser && (currentUser.status === 'approved' || currentUser.role === 'admin')) {
+      updateAuthCloudPill();
+
+      const currentUser = appUsers.find(u => u.key === appSettings.currentUserKey);
+      if (currentUser && currentUser.status !== 'suspended' && (currentUser.status === 'approved' || currentUser.role === 'admin')) {
         gate.classList.add('hidden');
         shell.classList.remove('hidden');
         document.getElementById('loggedInUserLabel').textContent = `${currentUser.role === 'admin' ? '👑 ' : ''}${currentUser.name}`;
@@ -2086,7 +2273,7 @@
         return;
       }
 
-      // 未認証・承認待ちはメイン画面を完全非表示
+      // 未承認・停止中・未ログインはメイン画面を完全非表示
       shell.classList.add('hidden');
       gate.classList.remove('hidden');
       setupPane.classList.add('hidden');
@@ -2099,11 +2286,11 @@
         return;
       }
 
-      const pendingUser = appUsers.find(u => u.id === appSettings.pendingUserId && u.status === 'pending');
+      const pendingUser = appUsers.find(u => u.key === appSettings.pendingUserKey && u.status === 'pending');
       if (pendingUser) {
         pendingPane.classList.remove('hidden');
         document.getElementById('pendingUserInfoText').textContent =
-          `申請者: ${pendingUser.name}（${pendingUser.company || '所属未設定'} / ID: ${pendingUser.loginId}）\n管理者が承認を完了すると利用できるようになります。`;
+          `申請者: ${pendingUser.name}（${pendingUser.company || '所属未設定'}）\nログインID: ${pendingUser.loginId}\n\n管理者が承認を完了すると利用できるようになります。`;
         return;
       }
 
@@ -2120,40 +2307,66 @@
 
     async function handleAdminSetup(e) {
       e.preventDefault();
+      // 念のためクラウド側の重複管理者チェック
+      if (isCloudModeActive() && navigator.onLine) {
+        await fetchCloudUsers();
+        if (appUsers.some(u => u.role === 'admin')) {
+          showToast('すでに初期管理者が登録されています。ログイン画面へ切り替えます。', true);
+          renderAuthGate();
+          return;
+        }
+      }
+
       const name = document.getElementById('setupAdminName').value.trim();
       const loginId = document.getElementById('setupAdminId').value.trim();
       const passcode = document.getElementById('setupAdminPass').value;
       const pin = document.getElementById('setupAdminPin').value.trim();
-      if (!name || !loginId || passcode.length < 4) return;
+      if (!name || !loginId || passcode.length < 4 || !/^\d{4}$/.test(pin)) {
+        showToast('入力内容（パスコード4〜12桁・PIN4桁）をご確認ください。', true);
+        return;
+      }
 
+      const key = encodeUserKey(loginId);
+      const passHash = await hashSecret(passcode);
+      const pinHash = await hashSecret(pin);
       const now = Date.now();
+
       const adminUser = {
-        id: 'usr_' + now,
+        key,
+        loginId,
         name,
         company: '管理者（オーナー）',
-        loginId,
-        passcode,
-        pin,
+        passHash,
         role: 'admin',
         status: 'approved',
         createdAt: now,
         updatedAt: now
       };
-      appUsers.push(adminUser);
-      appSettings.currentUserId = adminUser.id;
+
+      appSettings.currentUserKey = key;
+      appSettings.adminPinHash = pinHash;
+      await putCloudUser(adminUser);
+      if (isCloudModeActive() && navigator.onLine) {
+        await fbRequest('meta/adminPinHash', 'PUT', pinHash);
+      }
       await saveAllToStorage();
-      await syncUsersWithCloud(true);
-      showToast(`👑 初期管理者「${name}」としてログインしました。`);
+      showToast(`👑 初期管理者「${name}」として登録・ログインしました。`);
       renderAuthGate();
     }
 
     async function handleUserLogin(e) {
       e.preventDefault();
-      await syncUsersWithCloud(false);
       const loginId = document.getElementById('loginUserId').value.trim();
       const passcode = document.getElementById('loginUserPass').value;
-      const found = appUsers.find(u => u.loginId === loginId && u.passcode === passcode);
+      const key = encodeUserKey(loginId);
+      const passHash = await hashSecret(passcode);
 
+      if (isCloudModeActive() && navigator.onLine) {
+        await fetchCloudUsers();
+        await syncCloudAdminPin();
+      }
+
+      const found = appUsers.find(u => u.key === key && u.passHash === passHash);
       if (!found) {
         showToast('ログインIDまたはパスコードが正しくありません。', true);
         return;
@@ -2163,14 +2376,14 @@
         return;
       }
       if (found.status === 'pending' && found.role !== 'admin') {
-        appSettings.pendingUserId = found.id;
+        appSettings.pendingUserKey = found.key;
         await saveAllToStorage();
         renderAuthGate();
         return;
       }
 
-      appSettings.currentUserId = found.id;
-      appSettings.pendingUserId = null;
+      appSettings.currentUserKey = found.key;
+      appSettings.pendingUserKey = null;
       await saveAllToStorage();
       showToast(`ようこそ、${found.name} さん。`);
       renderAuthGate();
@@ -2182,38 +2395,50 @@
       const company = document.getElementById('applyCompany').value.trim();
       const loginId = document.getElementById('applyLoginId').value.trim();
       const passcode = document.getElementById('applyPass').value;
+      const key = encodeUserKey(loginId);
 
-      if (appUsers.some(u => u.loginId === loginId)) {
-        showToast('そのログインIDは既に登録されています。別のIDを指定してください。', true);
+      if (isCloudModeActive() && navigator.onLine) {
+        await fetchCloudUsers();
+      }
+      if (appUsers.some(u => u.key === key)) {
+        showToast('そのログインIDは既に登録または申請されています。別のIDを指定してください。', true);
         return;
       }
 
+      const passHash = await hashSecret(passcode);
       const now = Date.now();
       const newUser = {
-        id: 'usr_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        key,
+        loginId,
         name,
         company,
-        loginId,
-        passcode,
+        passHash,
         role: 'user',
         status: 'pending',
         createdAt: now,
         updatedAt: now
       };
-      appUsers.push(newUser);
-      appSettings.pendingUserId = newUser.id;
+
+      const res = await putCloudUser(newUser);
+      appSettings.pendingUserKey = key;
       await saveAllToStorage();
-      await syncUsersWithCloud(true);
-      showToast('利用申請を送信しました。管理者の承認をお待ちください。');
+
+      if (isCloudModeActive() && !res.ok && !res.localOnly) {
+        showToast('クラウド送信に失敗しました。通信環境をご確認ください。', true);
+      } else {
+        showToast('📝 利用申請を送信しました。管理者の承認をお待ちください。');
+      }
       renderAuthGate();
     }
 
     async function recheckPendingStatus() {
-      await syncUsersWithCloud(false);
-      const u = appUsers.find(x => x.id === appSettings.pendingUserId);
+      if (isCloudModeActive() && navigator.onLine) {
+        await fetchCloudUsers();
+      }
+      const u = appUsers.find(x => x.key === appSettings.pendingUserKey);
       if (u && u.status === 'approved') {
-        appSettings.currentUserId = u.id;
-        appSettings.pendingUserId = null;
+        appSettings.currentUserKey = u.key;
+        appSettings.pendingUserKey = null;
         await saveAllToStorage();
         showToast('✅ 承認が確認されました！利用を開始します。');
         renderAuthGate();
@@ -2225,23 +2450,49 @@
     }
 
     async function returnToLoginFromPending() {
-      appSettings.pendingUserId = null;
+      appSettings.pendingUserKey = null;
       await saveAllToStorage();
       renderAuthGate();
     }
 
     async function handleLogout() {
-      appSettings.currentUserId = null;
+      appSettings.currentUserKey = null;
       await saveAllToStorage();
       showToast('ログアウトしました。');
       renderAuthGate();
     }
 
     /* =========================================================================
-       5. ADMIN APPROVAL PANEL MODAL
+       8. ADMIN PANEL (PIN GATE, APPROVAL ACTIONS, CLOUD CONFIG, PIN CHANGE)
        ========================================================================= */
+    function requestAdminPanelOpen() {
+      document.getElementById('adminPinCheckInput').value = '';
+      document.getElementById('adminPinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPinCheckInput').focus(), 60);
+    }
+    function closeAdminPinModal() {
+      document.getElementById('adminPinModal').classList.add('hidden');
+    }
+
+    async function verifyAdminPinSubmit(e) {
+      e.preventDefault();
+      const inputPin = document.getElementById('adminPinCheckInput').value.trim();
+      const inputHash = await hashSecret(inputPin);
+      const defaultHash = await hashSecret('0617');
+      const expected = appSettings.adminPinHash || defaultHash;
+
+      if (inputHash !== expected) {
+        showToast('管理PINが正しくありません。', true);
+        return;
+      }
+      closeAdminPinModal();
+      openAdminModal();
+    }
+
     function openAdminModal() {
-      document.getElementById('cloudDbUrlInput').value = appSettings.cloudDbUrl || '';
+      document.getElementById('cloudDbUrlInput').value = getActiveDbBaseUrl();
+      document.getElementById('cloudEnabledCheckbox').checked = Boolean(appSettings.cloudEnabled);
+      updateCloudConfigStatusBox();
       switchAdminTab('users');
       document.getElementById('adminModal').classList.remove('hidden');
       refreshCloudUsers();
@@ -2251,17 +2502,40 @@
     }
 
     function switchAdminTab(tab) {
-      const isUsers = tab === 'users';
-      document.getElementById('adminTabUsersBtn').classList.toggle('active', isUsers);
-      document.getElementById('adminTabCloudBtn').classList.toggle('active', !isUsers);
-      document.getElementById('adminUsersPane').classList.toggle('hidden', !isUsers);
-      document.getElementById('adminCloudPane').classList.toggle('hidden', isUsers);
-      if (isUsers) renderAdminUsersList();
+      document.getElementById('adminTabUsersBtn').classList.toggle('active', tab === 'users');
+      document.getElementById('adminTabCloudBtn').classList.toggle('active', tab === 'cloud');
+      document.getElementById('adminTabPinBtn').classList.toggle('active', tab === 'pin');
+      document.getElementById('adminUsersPane').classList.toggle('hidden', tab !== 'users');
+      document.getElementById('adminCloudPane').classList.toggle('hidden', tab !== 'cloud');
+      document.getElementById('adminPinPane').classList.toggle('hidden', tab !== 'pin');
+      if (tab === 'users') renderAdminUsersList();
+      if (tab === 'cloud') updateCloudConfigStatusBox();
+    }
+
+    function updateCloudConfigStatusBox() {
+      const box = document.getElementById('cloudConfigStatusBox');
+      if (!box) return;
+      if (isCloudModeActive()) {
+        box.style.background = 'var(--alert-green-bg)';
+        box.style.borderColor = 'var(--alert-green-border)';
+        box.style.color = '#065f46';
+        box.textContent = `☁️ クラウド承認モード有効：${getActiveDbBaseUrl()}（hirotasuku-f6d4d）`;
+      } else {
+        box.style.background = 'var(--alert-yellow-bg)';
+        box.style.borderColor = 'var(--alert-yellow-border)';
+        box.style.color = '#92400e';
+        box.textContent = '📱 ローカル専用承認モード（この端末内のみで承認管理を行います）';
+      }
     }
 
     async function refreshCloudUsers() {
-      await syncUsersWithCloud(false);
+      if (isCloudModeActive() && navigator.onLine) {
+        const list = await fetchCloudUsers();
+        if (list !== null) showToast('🔄 クラウドから最新の申請一覧を取得しました。');
+        else showToast('クラウドからの取得に失敗しました。ルール設定または通信をご確認ください。', true);
+      }
       renderAdminUsersList();
+      renderAuthGate();
     }
 
     function renderAdminUsersList() {
@@ -2269,14 +2543,18 @@
       const approved = appUsers.filter(u => u.status === 'approved').length;
       document.getElementById('adminUsersSummary').textContent = `承認待ち: ${pending}名 ／ 承認済: ${approved}名 ／ 合計: ${appUsers.length}名`;
 
-      const container = document.getElementById('adminUsersList');
-      container.innerHTML = appUsers.map(u => {
-        const isSelf = u.id === appSettings.currentUserId;
+      const sorted = [...appUsers].sort((a, b) => {
+        const order = { pending: 0, approved: 1, suspended: 2 };
+        return (order[a.status] ?? 9) - (order[b.status] ?? 9);
+      });
+
+      document.getElementById('adminUsersList').innerHTML = sorted.map(u => {
+        const isSelf = u.key === appSettings.currentUserKey;
         const stBadge = u.status === 'approved'
           ? '<span class="badge badge-due-green">✅ 承認済</span>'
           : u.status === 'pending'
           ? '<span class="badge badge-due-yellow">⏳ 承認待ち</span>'
-          : '<span class="badge badge-due-red">⛔ 停止中</span>';
+          : '<span class="badge badge-due-red">⛔ 利用停止</span>';
         return `
           <div style="padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; background:#f8fafc; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div>
@@ -2288,51 +2566,78 @@
               <div style="font-size:0.75rem; color:#475569;">所属: ${escapeHtml(u.company || '-')} ／ ID: ${escapeHtml(u.loginId)}</div>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
-              ${u.status !== 'approved' ? `<button type="button" class="btn-mini" style="background:#10b981; color:#fff; border:none;" onclick="adminUpdateUser('${u.id}', 'approve')">✅ 承認</button>` : ''}
-              ${!isSelf && u.status !== 'suspended' ? `<button type="button" class="btn-mini" style="background:#f59e0b; color:#0B192E; border:none;" onclick="adminUpdateUser('${u.id}', 'suspend')">⛔ 停止</button>` : ''}
-              ${!isSelf ? `<button type="button" class="btn-mini" onclick="adminUpdateUser('${u.id}', 'toggleAdmin')">${u.role === 'admin' ? '一般へ' : '管理者付与'}</button>` : ''}
-              ${!isSelf ? `<button type="button" class="btn-mini" style="color:#b91c1c;" onclick="adminUpdateUser('${u.id}', 'delete')">削除</button>` : ''}
+              ${u.status !== 'approved' ? `<button type="button" class="btn-mini" style="background:#10b981; color:#fff; border:none;" onclick="adminUpdateUser('${u.key}', 'approve')">✅ 承認する</button>` : ''}
+              ${!isSelf && u.status !== 'suspended' ? `<button type="button" class="btn-mini" style="background:#f59e0b; color:#0a1528; border:none;" onclick="adminUpdateUser('${u.key}', 'suspend')">⛔ 利用停止</button>` : ''}
+              ${!isSelf ? `<button type="button" class="btn-mini" onclick="adminUpdateUser('${u.key}', 'toggleAdmin')">${u.role === 'admin' ? '👑 管理者解除' : '👑 管理者付与'}</button>` : ''}
+              ${!isSelf ? `<button type="button" class="btn-mini" style="color:#b91c1c;" onclick="adminUpdateUser('${u.key}', 'delete')">🗑 削除</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function adminUpdateUser(userId, action) {
-      const idx = appUsers.findIndex(u => u.id === userId);
-      if (idx === -1) return;
+    async function adminUpdateUser(userKey, action) {
       if (action === 'delete') {
-        appUsers.splice(idx, 1);
+        await deleteCloudUser(userKey);
       } else {
-        const u = appUsers[idx];
+        const u = appUsers.find(x => x.key === userKey);
+        if (!u) return;
         if (action === 'approve') u.status = 'approved';
         else if (action === 'suspend') u.status = 'suspended';
         else if (action === 'toggleAdmin') u.role = u.role === 'admin' ? 'user' : 'admin';
         u.updatedAt = Date.now();
+        await putCloudUser(u);
       }
-      await saveAllToStorage();
-      await syncUsersWithCloud(true);
       renderAdminUsersList();
       renderAuthGate();
-      showToast('アカウント状態を更新しました。');
+      showToast('ユーザー状態を更新し、クラウドへ反映しました。');
     }
 
-    async function saveCloudDbUrl() {
+    async function testFirebaseConnection() {
+      const url = document.getElementById('cloudDbUrlInput').value.trim().replace(/\/+$/, '');
+      if (!url) { showToast('URLを入力してください。', true); return; }
+      try {
+        const res = await fetch(`${url}/hirotasuku_auth/ping.json`, { method: 'GET' });
+        if (res.ok) showToast('✅ Firebase Realtime Database への接続に成功しました！');
+        else showToast(`接続エラー（HTTP ${res.status}）。データベースのルールをご確認ください。`, true);
+      } catch (e) {
+        showToast('接続に失敗しました。通信環境とURLをご確認ください。', true);
+      }
+    }
+
+    function resetDefaultFirebaseConfig() {
+      document.getElementById('cloudDbUrlInput').value = DEFAULT_FIREBASE_CONFIG.databaseURL;
+      document.getElementById('cloudEnabledCheckbox').checked = true;
+      showToast('初期設定（hirotasuku-f6d4d）を入力欄へ復元しました。保存を押してください。');
+    }
+
+    async function saveCloudConfigFromAdmin() {
       appSettings.cloudDbUrl = document.getElementById('cloudDbUrlInput').value.trim();
+      appSettings.cloudEnabled = document.getElementById('cloudEnabledCheckbox').checked;
       await saveAllToStorage();
-      await syncUsersWithCloud(true);
-      showToast('☁️ クラウド承認連携URLを保存・同期しました。');
+      updateCloudConfigStatusBox();
+      updateAuthCloudPill();
+      showToast('☁️ クラウド連携設定を保存しました。');
     }
 
-    async function clearCloudDbUrl() {
-      appSettings.cloudDbUrl = '';
-      document.getElementById('cloudDbUrlInput').value = '';
+    async function saveNewAdminPin() {
+      const p1 = document.getElementById('newAdminPinInput').value.trim();
+      const p2 = document.getElementById('confirmAdminPinInput').value.trim();
+      if (!/^\d{4}$/.test(p1)) { showToast('管理PINは数字4桁で入力してください。', true); return; }
+      if (p1 !== p2) { showToast('確認用のPINが一致しません。', true); return; }
+      const hash = await hashSecret(p1);
+      appSettings.adminPinHash = hash;
       await saveAllToStorage();
-      showToast('ローカル承認モードへ切り替えました。');
+      if (isCloudModeActive() && navigator.onLine) {
+        await fbRequest('meta/adminPinHash', 'PUT', hash);
+      }
+      document.getElementById('newAdminPinInput').value = '';
+      document.getElementById('confirmAdminPinInput').value = '';
+      showToast('🔑 管理PINを変更しました。');
     }
 
     /* =========================================================================
-       6. SAMPLE DATA, DEFAULT TEMPLATES & UTILITIES
+       9. SAMPLE DATA, DEFAULT TEMPLATES & UTILITIES
        ========================================================================= */
     function getOffsetDateYMD(days) {
       const d = new Date();
@@ -2348,7 +2653,7 @@
           name: 'グランドメゾン西宮 大規模修繕工事',
           type: '大規模修繕',
           client: '管理組合様',
-          siteMemo: '作業時間 8:30〜17:00（日曜休工）',
+          siteMemo: '作業時間 8:30〜17:00（日曜休工・搬入は9時以降）',
           archived: false,
           updatedAt: now,
           tasks: [
@@ -2357,8 +2662,8 @@
               title: '外壁タイル打診調査・浮き箇所マーキング確認',
               assignee: 'HIRO',
               dueDate: getOffsetDateYMD(0),
-              phase: '本体施工',
-              priority: 'urgent',
+              phase: '防水・外壁',
+              priority: 'high',
               ball: '自社対応中',
               safetyTags: ['高所・足場', '近隣配慮'],
               pinned: true,
@@ -2373,9 +2678,9 @@
               title: '屋上ウレタン防水 立上り材料検収・プライマー確認',
               assignee: '田中職長',
               dueDate: getOffsetDateYMD(1),
-              phase: '検査立会い',
+              phase: '検査・是正',
               priority: 'high',
-              ball: '職人・業者回答待ち',
+              ball: '協力会社・職人待ち',
               ballUpdatedAt: now - 3 * 86400000,
               safetyTags: ['雨天注意']
             }),
@@ -2384,8 +2689,8 @@
               title: '週間工程会議資料の作成・掲示板更新',
               assignee: 'HIRO',
               dueDate: getOffsetDateYMD(2),
-              phase: '連絡調整',
-              priority: 'normal',
+              phase: '準備・計画',
+              priority: 'medium',
               ball: '自社対応中',
               recurrence: 'weekly'
             })
@@ -2398,25 +2703,44 @@
       return [
         {
           id: 'tpl_prestart',
-          name: '【標準】着工前・近隣準備セット',
-          description: '着工前現況写真・施工計画書・近隣挨拶・仮設安全掲示の4項目',
+          name: '大規模修繕 着工前準備',
+          description: '現況写真・施工計画書・近隣挨拶・仮設安全掲示',
           items: [
-            { title: '現地調査・着工前現況写真の撮影', phase: '事前準備', priority: 'high', offsetDays: 0, memo: '周辺道路・既存傷を漏れなく記録撮影。' },
-            { title: '施工計画書・全体工程表の作成および提出', phase: '事前準備', priority: 'high', offsetDays: 2, memo: '承認受領後に現場掲示用を出力。' },
-            { title: '近隣挨拶回り・工事案内チラシ配布', phase: '連絡調整', priority: 'urgent', offsetDays: 3, memo: '着工日・作業時間帯・緊急連絡先を明記。' },
-            { title: '仮設資材搬入・安全掲示板および消火器設置', phase: '仮設', priority: 'normal', offsetDays: 5, memo: '労災関係成立票・施工体系図を掲示。' }
+            { title: '現地調査・着工前現況写真の撮影', phase: '準備・計画', priority: 'high', offsetDays: 0, memo: '周辺道路・既存傷を漏れなく記録撮影。' },
+            { title: '施工計画書・全体工程表の作成および提出', phase: '準備・計画', priority: 'high', offsetDays: 2, memo: '承認受領後に現場掲示用を出力。' },
+            { title: '近隣挨拶回り・工事案内チラシ配布', phase: '準備・計画', priority: 'high', offsetDays: 3, memo: '着工日・作業時間帯・緊急連絡先を明記。' },
+            { title: '安全掲示板・労災関係成立票の設置', phase: '仮設・足場', priority: 'medium', offsetDays: 5, memo: '見やすい位置へ掲示。' }
+          ]
+        },
+        {
+          id: 'tpl_scaffold',
+          name: '足場組立・安全確認',
+          description: '足場組立立会い・メッシュシート・昇降設備・点検記録',
+          items: [
+            { title: '足場資材搬入・ガードマン配置確認', phase: '仮設・足場', priority: 'high', offsetDays: 0, memo: '搬入時間制限と歩行者誘導を徹底。' },
+            { title: '足場組立完了検査（手すり・幅木・壁つなぎ）', phase: '仮設・足場', priority: 'high', offsetDays: 2, memo: 'チェックリストに基づき全層確認。' },
+            { title: '防犯センサー・立入禁止表示の設置', phase: '仮設・足場', priority: 'medium', offsetDays: 2, memo: '1階昇降口の施錠確認。' }
+          ]
+        },
+        {
+          id: 'tpl_waterproof',
+          name: '外壁下地・防水検査',
+          description: '下地補修確認・シーリング撤去打替・防水層膜厚検査',
+          items: [
+            { title: '外壁下地補修（ひび割れ・爆裂）数量立会い確認', phase: '躯体・下地', priority: 'high', offsetDays: 0, memo: '設計監理者とマーキング箇所を照合。' },
+            { title: 'シーリング撤去後・プライマー塗布状況確認', phase: '防水・外壁', priority: 'high', offsetDays: 2, memo: '接着面清掃と養生確認。' },
+            { title: '屋上・バルコニー防水層 完了検査', phase: '検査・是正', priority: 'high', offsetDays: 5, memo: 'ドレン周り・立上り端末を重点確認。' }
           ]
         },
         {
           id: 'tpl_handover',
-          name: '【標準】完了検査・引渡し前チェック',
-          description: '社内自主検査・竣工書類整理・是正完了・施主検査・引渡しの5項目',
+          name: '竣工・引渡チェック',
+          description: '社内自主検査・是正完了・施主検査・竣工書類引渡し',
           items: [
-            { title: '社内自主検査の実施・是正箇所リスト作成', phase: '是正対応', priority: 'high', offsetDays: 0, memo: '是正箇所に付箋マーキング。' },
-            { title: '施工記録写真・品質管理書類の整理製本', phase: '完了書類', priority: 'normal', offsetDays: 2, memo: '工程別・部位別に整理。' },
-            { title: '是正手直し完了確認・最終美装クリーニング', phase: '是正対応', priority: 'urgent', offsetDays: 4, memo: '是正完了写真を撮影後に美装実施。' },
-            { title: '施主様・監理者 完了検査の立ち会い', phase: '検査立会い', priority: 'urgent', offsetDays: 5, memo: '指摘事項はその場で是正日程確定。' },
-            { title: '保証書・取扱説明書・竣工書類一式の引渡し', phase: '完了書類', priority: 'high', offsetDays: 7, memo: '受領書サインを回収。' }
+            { title: '社内自主検査の実施・是正箇所リスト作成', phase: '検査・是正', priority: 'high', offsetDays: 0, memo: '是正箇所に付箋マーキング。' },
+            { title: '是正手直し完了確認・最終美装クリーニング', phase: '塗装・仕上', priority: 'high', offsetDays: 3, memo: '是正完了写真を撮影後に美装実施。' },
+            { title: '施主様・管理組合 完了検査の立ち会い', phase: '検査・是正', priority: 'high', offsetDays: 5, memo: '指摘事項はその場で是正日程確定。' },
+            { title: '保証書・竣工図書・工事写真台帳の引渡し', phase: '引渡・精算', priority: 'high', offsetDays: 7, memo: '受領書サインを回収。' }
           ]
         }
       ];
@@ -2501,7 +2825,7 @@
     }
 
     /* =========================================================================
-       7. VOICE INPUT (WEB SPEECH API)
+       10. VOICE INPUT (WEB SPEECH API)
        ========================================================================= */
     let activeRec = null;
     let activeMicId = null;
@@ -2509,7 +2833,7 @@
     function toggleVoiceInput(targetId, btnId, afterCb = null) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        showToast('お使いのブラウザは音声入力に未対応です。', true);
+        showToast('お使いのブラウザは音声入力に未対応です。キーボードのマイク機能をご利用ください。', true);
         return;
       }
       if (activeRec) {
@@ -2544,7 +2868,7 @@
     }
 
     /* =========================================================================
-       8. PROJECT & TASK CRUD
+       11. PROJECT & TASK CRUD
        ========================================================================= */
     function toggleCreatePanel() {
       createPanelOpen = !createPanelOpen;
@@ -2571,6 +2895,7 @@
       const clientEl = document.getElementById('projectClientInput');
       const memoEl = document.getElementById('projectSiteMemoInput');
       const archBtn = document.getElementById('btnArchiveProject');
+      const delBtn = document.getElementById('btnDeleteProject');
 
       if (projId) {
         const p = appState.projects.find(x => x.id === projId);
@@ -2579,12 +2904,14 @@
         idEl.value = p.id; nameEl.value = p.name; typeEl.value = p.type || 'その他';
         clientEl.value = p.client || ''; memoEl.value = p.siteMemo || '';
         archBtn.classList.remove('hidden');
+        delBtn.classList.remove('hidden');
         archBtn.textContent = p.archived ? '♻️ アーカイブ解除' : '📦 完了アーカイブ';
       } else {
         titleEl.textContent = '🏗 マイ工事の新規登録';
         idEl.value = ''; nameEl.value = ''; typeEl.value = '大規模修繕';
         clientEl.value = ''; memoEl.value = '';
         archBtn.classList.add('hidden');
+        delBtn.classList.add('hidden');
       }
       document.getElementById('projectModal').classList.remove('hidden');
     }
@@ -2618,12 +2945,28 @@
       const id = document.getElementById('editProjectId').value;
       const p = appState.projects.find(x => x.id === id);
       if (!p) return;
+      captureUndo('工事アーカイブ切替');
       p.archived = !p.archived;
       p.updatedAt = Date.now();
       await saveAllToStorage();
       closeProjectModal();
       renderAll();
-      showToast(p.archived ? '完了アーカイブへ移動しました。' : 'アクティブ工事へ復元しました。');
+      showToast(p.archived ? '完了アーカイブへ移動しました。' : 'アクティブ工事へ復元しました。', false, true);
+    }
+
+    async function deleteCurrentEditProject() {
+      const id = document.getElementById('editProjectId').value;
+      if (!id || appState.projects.length <= 1) {
+        showToast('最後の1件の工事は削除できません。', true);
+        return;
+      }
+      captureUndo('工事削除');
+      appState.projects = appState.projects.filter(p => p.id !== id);
+      appState.selectedProjectId = appState.projects[0]?.id || null;
+      await saveAllToStorage();
+      closeProjectModal();
+      renderAll();
+      showToast('マイ工事を削除しました。', false, true);
     }
 
     function applyDatePreset(preset) {
@@ -2631,10 +2974,12 @@
       if (preset === 'clear') input.value = '';
       else if (preset === 'today') input.value = getOffsetDateYMD(0);
       else if (preset === 'tomorrow') input.value = getOffsetDateYMD(1);
-      else if (preset === 'in2') input.value = getOffsetDateYMD(2);
       else if (preset === 'in3') input.value = getOffsetDateYMD(3);
-      else if (preset === 'in7') input.value = getOffsetDateYMD(7);
-      else if (preset === 'monthEnd') {
+      else if (preset === 'weekend') {
+        const d = new Date();
+        const diff = (6 - d.getDay() + 7) % 7;
+        input.value = getOffsetDateYMD(diff === 0 ? 0 : diff);
+      } else if (preset === 'monthEnd') {
         const d = new Date();
         const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
         input.value = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
@@ -2712,8 +3057,8 @@
 
     function computeNextRecurrenceDate(baseStr, rec) {
       const d = baseStr ? new Date(baseStr + 'T00:00:00') : new Date();
-      if (rec === 'weekly') d.setDate(d.getDate() + 7);
-      else if (rec === 'biweekly') d.setDate(d.getDate() + 14);
+      if (rec === 'daily') d.setDate(d.getDate() + 1);
+      else if (rec === 'weekly') d.setDate(d.getDate() + 7);
       else if (rec === 'monthly') d.setMonth(d.getMonth() + 1);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
@@ -2725,6 +3070,7 @@
 
       captureUndo('完了切替');
       task.completed = !task.completed;
+      task.completedDate = task.completed ? getOffsetDateYMD(0) : '';
       task.updatedAt = Date.now();
       let extra = '';
       if (task.completed && task.recurrence && task.recurrence !== 'none') {
@@ -2733,6 +3079,7 @@
           ...JSON.parse(JSON.stringify(task)),
           id: 'task_' + Date.now() + '_rec',
           completed: false,
+          completedDate: '',
           dueDate: nextDue,
           subtasks: (task.subtasks || []).map(s => ({ ...s, done: false })),
           createdAt: Date.now(),
@@ -2771,7 +3118,7 @@
     }
 
     /* =========================================================================
-       9. WEATHER DELAY BULK SLIDE
+       12. WEATHER DELAY BULK SLIDE
        ========================================================================= */
     function openWeatherDelayModal() { document.getElementById('weatherDelayModal').classList.remove('hidden'); }
     function closeWeatherDelayModal() { document.getElementById('weatherDelayModal').classList.add('hidden'); }
@@ -2802,7 +3149,7 @@
     }
 
     /* =========================================================================
-       10. TASK DETAIL, SUBTASKS, MEMOS & RED-PEN PHOTO MARKUP
+       13. TASK DETAIL, SUBTASKS, MEMOS & RED-PEN PHOTO MARKUP
        ========================================================================= */
     function openTaskDetailModal(taskId) {
       const proj = getCurrentProject();
@@ -2813,9 +3160,9 @@
       document.getElementById('editTaskTitle').value = t.title;
       document.getElementById('editTaskAssignee').value = t.assignee || '';
       document.getElementById('editTaskDueDate').value = t.dueDate || '';
-      document.getElementById('editTaskPhase').value = t.phase || '未設定';
-      document.getElementById('editTaskPriority').value = t.priority || 'normal';
-      document.getElementById('editTaskBall').value = t.ball || '自社対応中';
+      document.getElementById('editTaskPhase').value = t.phase || PHASES[0];
+      document.getElementById('editTaskPriority').value = t.priority || 'medium';
+      document.getElementById('editTaskBall').value = t.ball || BALL_STATUSES[0];
       document.getElementById('editTaskRecurrence').value = t.recurrence || 'none';
       document.getElementById('editTaskPinned').checked = Boolean(t.pinned);
       selectedEditSafetyTags = new Set(t.safetyTags || []);
@@ -3039,14 +3386,18 @@
         const cy = e.touches ? e.touches[0].clientY : e.clientY;
         return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
       };
+      const getWidth = () => {
+        const ratio = parseFloat(document.getElementById('markupStrokeWidth')?.value || '0.009');
+        return Math.max(4, canvas.width * ratio);
+      };
       const start = (e) => {
         e.preventDefault(); isDrawing = true;
         const p = ptOf(e); drawStartX = p.x; drawStartY = p.y;
         if (markupTool === 'penRed' || markupTool === 'penYellow') {
           ctx.beginPath(); ctx.moveTo(p.x, p.y);
           ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          ctx.lineWidth = Math.max(5, canvas.width * 0.008);
-          ctx.strokeStyle = markupTool === 'penRed' ? '#ef4444' : 'rgba(250,204,21,0.75)';
+          ctx.lineWidth = markupTool === 'penYellow' ? getWidth() * 2.2 : getWidth();
+          ctx.strokeStyle = markupTool === 'penRed' ? '#ef4444' : 'rgba(250,204,21,0.65)';
         }
       };
       const move = (e) => {
@@ -3061,7 +3412,7 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(snap, 0, 0);
             ctx.strokeStyle = '#ef4444';
-            ctx.lineWidth = Math.max(6, canvas.width * 0.009);
+            ctx.lineWidth = getWidth();
             if (markupTool === 'circleRed') {
               ctx.beginPath();
               ctx.ellipse((p.x + drawStartX) / 2, (p.y + drawStartY) / 2, Math.abs(p.x - drawStartX) / 2, Math.abs(p.y - drawStartY) / 2, 0, 0, Math.PI * 2);
@@ -3117,7 +3468,7 @@
     }
 
     /* =========================================================================
-       11. BRIEFING ALERTS & LINE SHARE TEXT GENERATOR
+       14. BRIEFING ALERTS & PURPOSE-BASED LINE SHARE TEXT
        ========================================================================= */
     function openBriefingModal(tab = 'alerts') {
       switchBriefingTab(tab);
@@ -3179,19 +3530,19 @@
       const scope = document.getElementById('shareScopeSelect').value;
       const fmt = document.getElementById('shareFormatSelect').value;
       const projs = scope === 'current' ? [getCurrentProject()].filter(Boolean) : appState.projects.filter(p => !p.archived);
+      const todayStr = getOffsetDateYMD(0);
       const titles = {
-        morning: '【HIROタスク 朝礼・期限アラート報告】',
+        morning: '【HIROタスク 朝礼報告・期限アラート】',
         subcontractor: '【HIROタスク 協力会社様 作業指示・確認事項】',
         client: '【工事進捗・確認事項のご報告】',
-        assignee: '【HIROタスク 担当者別タスク一覧】',
-        completed: '【HIROタスク 完了報告】'
+        completedToday: '【HIROタスク 本日完了報告】'
       };
-      const lines = [titles[fmt] || '【HIROタスク 共有】', `日付: ${getOffsetDateYMD(0)}`, ''];
+      const lines = [titles[fmt] || '【HIROタスク 共有】', `日付: ${todayStr}`, ''];
 
       projs.forEach(p => {
         let tasks = p.tasks || [];
         if (fmt === 'morning') tasks = tasks.filter(t => !t.completed && ['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, false).level));
-        else if (fmt === 'completed') tasks = tasks.filter(t => t.completed);
+        else if (fmt === 'completedToday') tasks = tasks.filter(t => t.completed && (!t.completedDate || t.completedDate === todayStr));
         else tasks = tasks.filter(t => !t.completed);
         if (!tasks.length) return;
 
@@ -3202,7 +3553,8 @@
           if (fmt === 'client') {
             lines.push(`・[${t.phase}] ${t.title}（予定:${t.dueDate || '調整中'} / 状況:${t.ball}）`);
           } else {
-            lines.push(`・[${t.phase}] ${t.title}（担当:${t.assignee} / ${due} / ${t.ball}）${safety}`);
+            const memo = (t.memos && t.memos[0]) ? `\n   └ 備考: ${t.memos[0].text}` : '';
+            lines.push(`・[${t.phase}] ${t.title}（担当:${t.assignee} / ${due} / ${t.ball}）${safety}${memo}`);
           }
         });
         lines.push('');
@@ -3222,13 +3574,13 @@
     async function webShareText() {
       const text = document.getElementById('shareGeneratedTextarea').value;
       if (navigator.share) {
-        try { await navigator.share({ title: 'HIROタスク 共有', text }); return; } catch (e) {}
+        try { await navigator.share({ title: 'HIROtasuku 共有', text }); return; } catch (e) {}
       }
       copyShareText();
     }
 
     /* =========================================================================
-       12. TEMPLATES, GLOBAL SEARCH, BACKUP & A4 PDF
+       15. TEMPLATES, GLOBAL SEARCH, BACKUP & A4 PDF
        ========================================================================= */
     function openTemplateModal(tab = 'apply') {
       if (!selectedTplId && appTemplates.length) selectedTplId = appTemplates[0].id;
@@ -3328,7 +3680,7 @@
         }
         proj.tasks.unshift(normalizeTask({
           id: `task_${now}_${i}_${Math.random().toString(36).slice(2, 5)}`,
-          title: it.title, assignee, dueDate, phase: it.phase || '未設定', priority: it.priority || 'normal',
+          title: it.title, assignee, dueDate, phase: it.phase || PHASES[0], priority: it.priority || 'medium',
           memos: it.memo ? [{ id: 'm_' + now + i, category: '指示事項', text: it.memo, createdAt: 'テンプレート' }] : []
         }));
       }
@@ -3346,7 +3698,7 @@
       document.getElementById('editingTplId').value = '';
       document.getElementById('editingTplName').value = '';
       document.getElementById('editingTplDesc').value = '';
-      tplEditorItems = [{ title: '', phase: '事前準備', priority: 'normal', offsetDays: 0, memo: '' }];
+      tplEditorItems = [{ title: '', phase: PHASES[0], priority: 'medium', offsetDays: 0, memo: '' }];
       renderTplEditorRows();
     }
     function loadTemplateEditor(id) {
@@ -3375,7 +3727,7 @@
         tplEditorItems[i].offsetDays = r.querySelector('.ro').value;
       });
     }
-    function addTplEditorRow() { syncTplEditorRows(); tplEditorItems.push({ title: '', phase: '本体施工', priority: 'normal', offsetDays: 0, memo: '' }); renderTplEditorRows(); }
+    function addTplEditorRow() { syncTplEditorRows(); tplEditorItems.push({ title: '', phase: PHASES[0], priority: 'medium', offsetDays: 0, memo: '' }); renderTplEditorRows(); }
     function removeTplEditorRow(i) { syncTplEditorRows(); tplEditorItems.splice(i, 1); renderTplEditorRows(); }
     function renderTplEditorRows() {
       document.getElementById('tplEditorRowsContainer').innerHTML = tplEditorItems.map((it, i) => `
@@ -3454,10 +3806,10 @@
     function closeBackupModal() { document.getElementById('backupModal').classList.add('hidden'); }
 
     function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify({ app: 'HIROtasuku', exportedAt: new Date().toISOString(), projects: appState.projects, templates: appTemplates, users: appUsers }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'HIROtasuku', exportedAt: new Date().toISOString(), projects: appState.projects, templates: appTemplates }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `HIRO_TASUKU_BACKUP_${getOffsetDateYMD(0).replace(/-/g, '')}.json`;
+      a.href = url; a.download = `HIROtasuku_BACKUP_${getOffsetDateYMD(0).replace(/-/g, '')}.json`;
       a.click(); URL.revokeObjectURL(url);
       showToast('⬇ バックアップJSONを保存しました。');
     }
@@ -3475,7 +3827,6 @@
             appState.projects = parsed.projects;
             appState.selectedProjectId = parsed.projects[0]?.id || null;
             if (Array.isArray(parsed.templates) && parsed.templates.length) appTemplates = parsed.templates;
-            if (Array.isArray(parsed.users) && parsed.users.length) appUsers = parsed.users;
           } else {
             parsed.projects.forEach(inP => {
               const ex = appState.projects.find(p => p.id === inP.id);
@@ -3507,16 +3858,16 @@
       document.getElementById('printArea').innerHTML = `
         <div class="print-header">
           <div>
-            <div style="font-size:9pt; font-weight:bold; color:#B8860B;">HIROタスク 施工管理報告書</div>
-            <h1 style="font-size:16pt; font-weight:900; color:#0B192E;">${escapeHtml(p.name)}</h1>
+            <div style="font-size:9pt; font-weight:bold; color:#b58d24;">HIROタスク（HIROtasuku）施工管理報告書</div>
+            <h1 style="font-size:16pt; font-weight:900; color:#0a1528;">${escapeHtml(p.name)}</h1>
             <div style="font-size:9pt; color:#334155;">区分: ${escapeHtml(p.type || '-')} ／ 発注者: ${escapeHtml(p.client || '-')}</div>
           </div>
           <div style="text-align:right; font-size:9pt;">
             <div>出力日: <strong>${getOffsetDateYMD(0)}</strong></div>
-            <div>進行中: <strong>${active.length}件</strong> ／ 完了済: <strong>${completed.length}件</strong></div>
+            <div>未完了: <strong>${active.length}件</strong> ／ 完了済: <strong>${completed.length}件</strong></div>
           </div>
         </div>
-        ${p.siteMemo ? `<div style="padding:6px 10px; border:1px solid #0B192E; font-size:9pt; margin-bottom:8px;"><strong>現場メモ:</strong> ${escapeHtml(p.siteMemo)}</div>` : ''}
+        ${p.siteMemo ? `<div style="padding:6px 10px; border:1px solid #0a1528; font-size:9pt; margin-bottom:8px;"><strong>現場メモ:</strong> ${escapeHtml(p.siteMemo)}</div>` : ''}
         <table class="print-table">
           <thead>
             <tr>
@@ -3538,9 +3889,9 @@
               return `
                 <tr style="${t.completed ? 'opacity:0.6;' : ''}">
                   <td><strong>${t.completed ? '✅ 完了済' : escapeHtml(al.badgeText)}</strong></td>
-                  <td>${escapeHtml(t.phase)}<br/>${PRIORITY_LABELS[t.priority || 'normal']}</td>
+                  <td>${escapeHtml(t.phase)}<br/>${PRIORITY_LABELS[t.priority || 'medium']}</td>
                   <td><strong>${t.pinned ? '📌 ' : ''}${escapeHtml(t.title)}</strong>${saf}${subs}</td>
-                  <td>${escapeHtml(t.assignee)}<br/>${escapeHtml(t.ball)}${stag > 0 ? `<br/>(待ち${stag}日)` : ''}</td>
+                  <td>${escapeHtml(t.assignee)}<br/>${escapeHtml(t.ball)}${stag > 0 ? `<br/>(待ち${stag}日経過)` : ''}</td>
                   <td>${memos}<div>${photos}</div></td>
                 </tr>
               `;
@@ -3552,7 +3903,7 @@
     }
 
     /* =========================================================================
-       13. RENDER PIPELINE
+       16. RENDER PIPELINE
        ========================================================================= */
     function initStaticDropdowns() {
       const pOpts = PHASES.map(p => `<option value="${p}">${p}</option>`).join('');
@@ -3616,11 +3967,11 @@
       const proj = getCurrentProject();
       const tasks = proj?.tasks || [];
       const active = tasks.filter(t => !t.completed);
-      const completed = tasks.filter(t => t.completed);
-      let curAlerts = 0, waitCount = 0;
+      let overdueCount = 0, waitCount = 0, safetyCount = 0;
       active.forEach(t => {
-        if (['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, false).level)) curAlerts++;
+        if (evaluateDeadlineAlert(t.dueDate, false).level === 'red') overdueCount++;
         if (t.ball && t.ball !== '自社対応中') waitCount++;
+        if (t.safetyTags && t.safetyTags.length > 0) safetyCount++;
       });
 
       let globalAlerts = 0;
@@ -3630,10 +3981,10 @@
       document.getElementById('headerAlertCount').textContent = globalAlerts;
 
       document.getElementById('kpiStrip').innerHTML = `
-        <div class="kpi-card"><span class="kpi-label">進行中タスク</span><span class="kpi-val">${active.length}<small style="font-size:0.78rem;"> 件</small></span></div>
-        <div class="kpi-card" style="border-color:${curAlerts ? '#ef4444' : '#e2e8f0'};"><span class="kpi-label">期限アラート</span><span class="kpi-val" style="color:${curAlerts ? '#dc2626' : 'var(--navy-900)'};">${curAlerts}<small style="font-size:0.78rem;"> 件</small></span></div>
-        <div class="kpi-card"><span class="kpi-label">相手待ちボール</span><span class="kpi-val" style="color:#b45309;">${waitCount}<small style="font-size:0.78rem;"> 件</small></span></div>
-        <div class="kpi-card"><span class="kpi-label">完了済み</span><span class="kpi-val" style="color:#059669;">${completed.length}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card"><span class="kpi-label">未完了タスク</span><span class="kpi-val">${active.length}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card" style="border-color:${overdueCount ? '#ef4444' : '#e2e8f0'};"><span class="kpi-label">期限超過・本日</span><span class="kpi-val" style="color:${overdueCount ? '#dc2626' : 'var(--navy-900)'};">${overdueCount}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card"><span class="kpi-label">相手待ち</span><span class="kpi-val" style="color:#b45309;">${waitCount}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card" style="border-color:${safetyCount ? '#f87171' : '#e2e8f0'};"><span class="kpi-label">安全注意（KY）</span><span class="kpi-val" style="color:${safetyCount ? '#b91c1c' : 'var(--navy-900)'};">${safetyCount}<small style="font-size:0.78rem;"> 件</small></span></div>
       `;
 
       const assignees = new Set();
@@ -3655,10 +4006,11 @@
         if (appState.filterPhase !== 'all' && t.phase !== appState.filterPhase) return false;
         if (appState.filterBall !== 'all' && t.ball !== appState.filterBall) return false;
         if (appState.filterAssignee !== 'all' && t.assignee !== appState.filterAssignee) return false;
+        if (appState.filterMode === 'overdue' && evaluateDeadlineAlert(t.dueDate, t.completed).level !== 'red') return false;
         if (appState.filterMode === 'alerts' && !['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, t.completed).level)) return false;
-        if (appState.filterMode === 'urgentHigh' && t.priority !== 'urgent' && t.priority !== 'high') return false;
         if (appState.filterMode === 'safety' && !(t.safetyTags && t.safetyTags.length)) return false;
         if (appState.filterMode === 'waitingBall' && (!t.ball || t.ball === '自社対応中')) return false;
+        if (appState.filterMode === 'pinned' && !t.pinned) return false;
         if (kw) {
           const blob = [t.title, t.assignee, t.phase, t.ball, ...(t.memos || []).map(m => m.text)].join(' ').toLowerCase();
           if (!blob.includes(kw)) return false;
@@ -3703,21 +4055,22 @@
       const cardCls = t.completed ? 'completed-card' : al.level === 'red' ? 'alert-red' : al.level === 'yellow' ? 'alert-yellow' : al.level === 'green' ? 'alert-green' : '';
       const dueCls = al.level === 'red' ? 'badge-due-red' : al.level === 'yellow' ? 'badge-due-yellow' : al.level === 'green' ? 'badge-due-green' : 'badge-due-normal';
       const ballCls = (!t.ball || t.ball === '自社対応中') ? 'badge-ball-self' : 'badge-ball-wait';
+      const hasSafety = t.safetyTags && t.safetyTags.length > 0;
       const stag = getBallStagnationDays(t);
       const subs = t.subtasks || [];
       const subDone = subs.filter(s => s.done).length;
       const subPct = subs.length ? Math.round((subDone / subs.length) * 100) : 0;
 
       return `
-        <article class="task-card ${cardCls} ${t.pinned && !t.completed ? 'pinned-card' : ''}">
+        <article class="task-card ${cardCls} ${hasSafety && !t.completed ? 'safety-warn' : ''} ${t.pinned && !t.completed ? 'pinned-card' : ''}">
           <div class="task-top-row">
             <input type="checkbox" class="task-checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" />
             <div class="task-body">
               <div class="badge-strip">
                 ${t.pinned ? '<span class="badge badge-pin">📌 ピン留め</span>' : ''}
                 <span class="badge ${dueCls}">${escapeHtml(al.badgeText)}</span>
-                <span class="badge badge-prio-${t.priority || 'normal'}">${PRIORITY_LABELS[t.priority || 'normal']}</span>
-                <span class="badge badge-phase secondary-meta">${escapeHtml(t.phase || '未設定')}</span>
+                <span class="badge badge-prio-${t.priority || 'medium'}">${PRIORITY_LABELS[t.priority || 'medium']}</span>
+                <span class="badge badge-phase secondary-meta">${escapeHtml(t.phase || PHASES[0])}</span>
                 <span class="badge ${ballCls}">${escapeHtml(t.ball || '自社対応中')}${stag > 0 ? ` (待ち${stag}日経過)` : ''}</span>
                 ${t.recurrence && t.recurrence !== 'none' ? `<span class="badge badge-recur secondary-meta">🔁 ${RECURRENCE_LABELS[t.recurrence]}</span>` : ''}
                 ${(t.safetyTags || []).map(tag => `<span class="badge badge-safety">⚠️ ${escapeHtml(tag)}</span>`).join('')}
@@ -3763,7 +4116,7 @@
     }
 
     /* =========================================================================
-       14. BOOTSTRAP
+       17. BOOTSTRAP
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', async () => {
       initBrandingPWAAndOffline();
@@ -3771,7 +4124,7 @@
       setupMarkupCanvasEvents();
       await loadAllFromStorage();
       document.getElementById('sortSelect').value = appState.sortBy || 'dueDate';
-      renderAuthGate();
+      await evaluateAuthStateOnBoot();
     });
   </script>
 </body>
