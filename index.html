@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HIROタスク | HIROtasuku</title>
+
+  <!-- ホーム画面追加・PWA用メタタグ（HIROtasuku統一アイコン設定） -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HIROtasuku" />
+  <meta name="application-name" content="HIROtasuku" />
+  <meta name="theme-color" content="#0B192E" />
+
+  <!-- 同一フォルダに配置する icon.png を静的参照（iOS / Android ホーム画面反映用） -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link id="dynamicManifest" rel="manifest" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE RESET (NAVY / METALLIC GOLD / WHITE)
+       ========================================================================= */
+    :root {
+      --navy-950: #060f1d;
+      --navy-900: #0B192E;
+      --navy-800: #112240;
+      --navy-700: #1b365d;
+      --navy-100: #e8eff8;
+      --gold-600: #B8860B;
+      --gold-500: #D4AF37;
+      --gold-400: #F3D677;
+      --gold-100: #fdf8e6;
+      --white: #FFFFFF;
+      --bg-page: #F8FAFC;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border-light: #cbd5e1;
+
+      /* 3段階期限アラート色 */
+      --alert-green-bg: #ecfdf5;
+      --alert-green-border: #10b981;
+      --alert-green-text: #065f46;
+      --alert-yellow-bg: #fffbeb;
+      --alert-yellow-border: #f59e0b;
+      --alert-yellow-text: #92400e;
+      --alert-red-bg: #fef2f2;
+      --alert-red-border: #ef4444;
+      --alert-red-text: #991b1b;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 4px 14px rgba(11, 25, 46, 0.07);
+      --shadow-modal: 0 22px 48px rgba(6, 15, 29, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. BRAND ICON (ICON.PNG + HIGH-DETAIL INLINE SVG FALLBACK)
+       ========================================================================= */
+    .brand-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy-900);
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.35);
+    }
+    .brand-icon-box.lg {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      margin: 0 auto 12px;
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.4);
+    }
+    .brand-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-svg-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       3. AUTHENTICATION & APPROVAL GATE (#authGate)
+       ========================================================================= */
+    .auth-gate {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--navy-800) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-radius: 18px;
+      border: 2.5px solid var(--gold-500);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    .auth-card-head {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: var(--white);
+      padding: 22px 18px 16px;
+      text-align: center;
+      border-bottom: 2px solid var(--gold-500);
+    }
+
+    .auth-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffffff 0%, var(--gold-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-sub {
+      font-size: 0.78rem;
+      color: var(--gold-400);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .auth-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* =========================================================================
+       4. HEADER & NAVIGATION BAR
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-800) 100%);
+      color: var(--white);
+      border-bottom: 3px solid var(--gold-500);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(6, 15, 29, 0.35);
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff 0%, var(--gold-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--gold-400);
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .net-badge.offline {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-header {
+      min-height: 44px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-header:active { transform: scale(0.97); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-400) 0%, var(--gold-500) 60%, var(--gold-600) 100%);
+      color: var(--navy-950);
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.38);
+    }
+
+    .btn-navy-ghost {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--white);
+      border: 1px solid rgba(243, 214, 119, 0.45);
+    }
+    .btn-navy-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .alert-count-pill {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       5. MAIN WORKSPACE & PROJECT SELECTOR
+       ========================================================================= */
+    .main-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 12px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .card-box {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid #e2e8f0;
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+    }
+
+    .navy-banner {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: var(--white);
+      border: 1.5px solid var(--gold-500);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .project-chips-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .project-chip {
+      min-height: 44px;
+      padding: 7px 13px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .project-chip.active {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--navy-950);
+      border-color: var(--white);
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.45);
+    }
+    .project-chip .proj-badge {
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(11, 25, 46, 0.3);
+      font-weight: 900;
+    }
+    .project-chip.active .proj-badge {
+      background: var(--navy-900);
+      color: var(--gold-400);
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: 11px;
+      border: 1.5px solid #e2e8f0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-label { font-size: 0.72rem; font-weight: 800; color: var(--text-sub); }
+    .kpi-val { font-size: 1.32rem; font-weight: 900; color: var(--navy-900); line-height: 1.15; }
+
+    /* =========================================================================
+       6. FORMS, VOICE MIC, CHIPS & BUTTONS
+       ========================================================================= */
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 18px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--gold-400), var(--gold-600));
+      display: inline-block;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy-800);
+      margin-bottom: 5px;
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      background: var(--white);
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      outline: none;
+      border-color: var(--navy-800);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+    }
+
+    .input-with-mic {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-mic .input-field,
+    .input-with-mic .textarea-field {
+      padding-right: 48px;
+    }
+
+    .btn-mic {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--navy-900);
+      color: var(--gold-400);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold-500);
+    }
+    .btn-mic.recording {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #fecaca;
+      animation: pulseMic 1s infinite;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: translateY(-50%) scale(1); }
+      50% { transform: translateY(-50%) scale(1.09); }
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) {
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: var(--navy-900);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .chip-btn.active {
+      background: var(--navy-900);
+      color: var(--gold-400);
+      border-color: var(--gold-500);
+    }
+    .chip-btn.safety-active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+    .chip-btn.danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .btn-tool {
+      min-height: 44px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: var(--white);
+      border: 1.5px solid #cbd5e1;
+      color: var(--navy-900);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-tool.navy { background: var(--navy-900); color: var(--white); border-color: var(--navy-900); }
+    .btn-tool.gold { background: linear-gradient(135deg, var(--gold-400), var(--gold-500)); color: var(--navy-950); border-color: var(--gold-600); }
+
+    /* =========================================================================
+       7. TASK CARDS, 3-TIER ALERTS, OUTDOOR SIMPLE MODE
+       ========================================================================= */
+    .toolbar-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 10px;
+      background: #f8fafc;
+      border-radius: 11px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .task-card {
+      background: var(--white);
+      border-radius: 13px;
+      border: 2px solid #e2e8f0;
+      border-left-width: 7px;
+      border-left-color: var(--navy-800);
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(11, 25, 46, 0.04);
+    }
+    .task-card.alert-green { background: var(--alert-green-bg); border-color: #a7f3d0; border-left-color: var(--alert-green-border); }
+    .task-card.alert-yellow { background: var(--alert-yellow-bg); border-color: #fde68a; border-left-color: var(--alert-yellow-border); }
+    .task-card.alert-red { background: var(--alert-red-bg); border-color: #fecaca; border-left-color: var(--alert-red-border); }
+    .task-card.pinned-card {
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
+      border-top-color: var(--gold-500);
+      border-right-color: var(--gold-500);
+      border-bottom-color: var(--gold-500);
+    }
+    .task-card.completed-card {
+      opacity: 0.6;
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      border-left-color: #94a3b8;
+    }
+    .task-card.completed-card .task-title-text {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    /* 屋外・シンプル拡大表示モード */
+    body.outdoor-simple .task-title-text { font-size: 1.24rem; line-height: 1.4; }
+    body.outdoor-simple .task-checkbox { width: 32px; height: 32px; }
+    body.outdoor-simple .btn-mini { min-height: 44px; font-size: 0.88rem; padding: 6px 12px; }
+    body.outdoor-simple .secondary-meta { display: none !important; }
+
+    .task-top-row { display: flex; align-items: flex-start; gap: 11px; }
+    .task-checkbox { width: 26px; height: 26px; margin-top: 2px; accent-color: var(--navy-900); cursor: pointer; flex-shrink: 0; }
+    .task-body { flex: 1; min-width: 0; }
+
+    .badge-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+    .badge-pin { background: var(--gold-100); color: var(--gold-600); border: 1px solid var(--gold-500); }
+    .badge-phase { background: var(--navy-100); color: var(--navy-900); border: 1px solid #bfdbfe; }
+    .badge-prio-urgent { background: #dc2626; color: #fff; }
+    .badge-prio-high { background: #ea580c; color: #fff; }
+    .badge-prio-normal { background: var(--navy-800); color: var(--gold-400); }
+    .badge-prio-low { background: #64748b; color: #fff; }
+    .badge-ball-self { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .badge-ball-wait { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .badge-safety { background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
+    .badge-due-normal { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .badge-due-green { background: #10b981; color: #fff; }
+    .badge-due-yellow { background: #f59e0b; color: #0B192E; }
+    .badge-due-red { background: #ef4444; color: #fff; }
+    .badge-recur { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+
+    .task-title-text { font-size: 1.02rem; font-weight: 900; color: var(--navy-900); word-break: break-word; margin-bottom: 6px; }
+    .task-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--text-sub); font-weight: 700; }
+
+    .subtask-bar-wrap { margin-top: 8px; display: flex; align-items: center; gap: 8px; max-width: 340px; }
+    .subtask-track { flex: 1; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .subtask-fill { height: 100%; background: linear-gradient(90deg, var(--navy-800), var(--gold-500)); }
+
+    .task-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-mini {
+      min-height: 36px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--white);
+      border: 1px solid #cbd5e1;
+      color: var(--navy-900);
+    }
+    .btn-mini.remarks-btn {
+      background: var(--navy-900);
+      color: var(--gold-400);
+      border-color: var(--gold-500);
+      padding: 4px 12px;
+    }
+
+    /* =========================================================================
+       8. MODALS, TABS, PHOTO MARKUP CANVAS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 29, 0.74);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      background: var(--white);
+      border-radius: 16px;
+      border: 2px solid var(--gold-500);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: var(--white);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--gold-500);
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 11px 16px;
+      background: #f8fafc;
+      border-top: 1.5px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      min-height: 40px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #475569;
+    }
+    .tab-btn.active {
+      background: var(--navy-900);
+      color: var(--gold-400);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .photo-item {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-item img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+    .photo-item-actions {
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      background: var(--navy-900);
+    }
+
+    .canvas-stage {
+      width: 100%;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    #markupCanvas {
+      max-width: 100%;
+      max-height: 55vh;
+      touch-action: none;
+      cursor: crosshair;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      width: calc(100% - 24px);
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--navy-950);
+      color: var(--white);
+      border: 2px solid var(--gold-500);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .toast-item.error { background: #7f1d1d; border-color: #fca5a5; }
+
+    /* =========================================================================
+       9. A4 PRINT / PDF REPORT STYLES (@media print)
+       ========================================================================= */
+    #printArea { display: none; }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt !important; }
+      #authGate, #appShell, .modal-backdrop, .toast-stack { display: none !important; }
+      #printArea { display: block !important; width: 100%; }
+      @page { size: A4 portrait; margin: 12mm; }
+      .print-header {
+        border-bottom: 3px solid #0B192E;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9pt; }
+      .print-table th {
+        background: #0B192E !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 6px 7px;
+        text-align: left;
+        border: 1px solid #0B192E;
+      }
+      .print-table td { padding: 6px 7px; border: 1px solid #cbd5e1; vertical-align: top; }
+      .print-photo-thumb { width: 88px; height: 66px; object-fit: cover; border: 1px solid #94a3b8; margin: 3px 4px 0 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. APPROVAL-BASED AUTHENTICATION GATE (#authGate)
+       ========================================================================= -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <div class="brand-icon-box lg">
+          <img src="./icon.png" alt="HIROtasuku" class="brand-icon-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="brand-svg-fallback" data-svg-brand="1"></div>
+        </div>
+        <div class="auth-title">HIROタスク</div>
+        <div class="auth-sub">承認制・現場施工タスク管理システム</div>
+      </div>
+
+      <div class="auth-body">
+        <!-- 初回起動：初期管理者セットアップ画面 -->
+        <div id="authSetupPane" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+          <div style="background:var(--gold-100); border:1.5px solid var(--gold-500); border-radius:10px; padding:10px; font-size:0.8rem; color:var(--navy-900); font-weight:800;">
+            👑 初回起動のため、初期管理者（オーナー）を登録してください。登録後、利用者の承認管理が可能になります。
+          </div>
+          <form onsubmit="handleAdminSetup(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="field-label" for="setupAdminName">管理者氏名（必須）</label>
+              <input type="text" id="setupAdminName" class="input-field" placeholder="例：HIRO（管理者）" required />
+            </div>
+            <div>
+              <label class="field-label" for="setupAdminId">ログインID（英数字・メール等）</label>
+              <input type="text" id="setupAdminId" class="input-field" placeholder="例：hiro" required />
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="setupAdminPass">パスコード（4〜16桁）</label>
+                <input type="password" id="setupAdminPass" class="input-field" minlength="4" maxlength="16" placeholder="4〜16桁" required />
+              </div>
+              <div>
+                <label class="field-label" for="setupAdminPin">管理PIN（4桁）</label>
+                <input type="text" id="setupAdminPin" class="input-field" value="0617" maxlength="4" pattern="[0-9]{4}" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-header btn-gold" style="width:100%; min-height:46px; font-size:0.95rem;">
+              👑 初期管理者として登録・ログイン
+            </button>
+          </form>
+        </div>
+
+        <!-- 通常起動：ログイン / 新規利用申請タブ -->
+        <div id="authNormalPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="tab-bar">
+            <button type="button" id="authTabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">ログイン</button>
+            <button type="button" id="authTabApplyBtn" class="tab-btn" onclick="switchAuthTab('apply')">新規利用申請</button>
+          </div>
+
+          <!-- ログインフォーム -->
+          <form id="authLoginForm" onsubmit="handleUserLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="field-label" for="loginUserId">ログインID</label>
+              <input type="text" id="loginUserId" class="input-field" placeholder="登録したIDを入力" required />
+            </div>
+            <div>
+              <label class="field-label" for="loginUserPass">パスコード</label>
+              <input type="password" id="loginUserPass" class="input-field" placeholder="パスコードを入力" required />
+            </div>
+            <button type="submit" class="btn-header btn-gold" style="width:100%; min-height:46px; font-size:0.95rem;">
+              ログインする
+            </button>
+          </form>
+
+          <!-- 新規利用申請フォーム -->
+          <form id="authApplyForm" class="hidden" onsubmit="handleUserApply(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="field-label" for="applyName">氏名（必須）</label>
+              <input type="text" id="applyName" class="input-field" placeholder="例：山田 太郎" required />
+            </div>
+            <div>
+              <label class="field-label" for="applyCompany">所属会社・班名（必須）</label>
+              <input type="text" id="applyCompany" class="input-field" placeholder="例：〇〇建設 / 塗装班" required />
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="applyLoginId">希望ログインID</label>
+                <input type="text" id="applyLoginId" class="input-field" placeholder="例：yamada" required />
+              </div>
+              <div>
+                <label class="field-label" for="applyPass">パスコード（4〜16桁）</label>
+                <input type="password" id="applyPass" class="input-field" minlength="4" maxlength="16" placeholder="4〜16桁" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-header btn-gold" style="width:100%; min-height:46px; font-size:0.95rem;">
+              📝 利用申請を送信する
+            </button>
+          </form>
+        </div>
+
+        <!-- 承認待ちロック画面 -->
+        <div id="authPendingPane" class="hidden" style="text-align:center; display:flex; flex-direction:column; gap:12px; padding:8px 0;">
+          <div style="font-size:2.4rem;">⏳</div>
+          <div style="font-size:1.05rem; font-weight:900; color:var(--navy-900);">管理者承認待ちです</div>
+          <p id="pendingUserInfoText" style="font-size:0.84rem; color:var(--text-sub); line-height:1.6;"></p>
+          <button type="button" class="btn-header btn-gold" style="width:100%; min-height:46px;" onclick="recheckPendingStatus()">
+            🔄 承認状況を再確認する
+          </button>
+          <button type="button" class="btn-tool" style="width:100%;" onclick="returnToLoginFromPending()">
+            ログイン画面へ戻る
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN APPLICATION SHELL (#appShell - 承認済みユーザーのみ表示)
+       ========================================================================= -->
+  <div id="appShell" class="hidden">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-area" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+          <div class="brand-icon-box">
+            <img src="./icon.png" alt="HIROtasuku" class="brand-icon-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="brand-svg-fallback" data-svg-brand="1"></div>
+          </div>
+          <div>
+            <div class="brand-title">HIROタスク</div>
+            <div class="brand-sub">
+              <span id="loggedInUserLabel">ユーザー</span>
+              <span id="networkStatusBadge" class="net-badge">● オンライン</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-header btn-navy-ghost" onclick="openGlobalSearchModal()" title="全工事横断検索">
+            <span>🔍 横断検索</span>
+          </button>
+          <button type="button" class="btn-header btn-navy-ghost" onclick="openBriefingModal('alerts')" title="朝礼アラート・LINE共有">
+            <span>🚨 朝礼・共有</span>
+            <span id="headerAlertCount" class="alert-count-pill">0</span>
+          </button>
+          <button type="button" class="btn-header btn-navy-ghost" onclick="openTemplateModal('apply')" title="テンプレート">
+            <span>📋 テンプレート</span>
+          </button>
+          <button type="button" id="btnAdminPanelHeader" class="btn-header btn-gold hidden" onclick="openAdminModal()" title="承認管理">
+            <span>👑 承認管理</span>
+            <span id="headerPendingCount" class="alert-count-pill hidden">0</span>
+          </button>
+          <button type="button" class="btn-header btn-navy-ghost" onclick="openBackupModal()" title="バックアップ・容量">
+            <span>💾 設定</span>
+          </button>
+          <button type="button" class="btn-header btn-navy-ghost" onclick="handleLogout()" title="ログアウト">
+            <span>🚪</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrap">
+
+      <!-- 1. MY PROJECTS ("マイ工事") BANNER -->
+      <section class="navy-banner">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:0.78rem; font-weight:900; color:var(--gold-400);">▶ マイ工事選択</span>
+            <label style="font-size:0.74rem; color:#cbd5e1; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="toggleArchivedProjects" onchange="toggleShowArchived(this.checked)" />
+              <span>📦 アーカイブ表示</span>
+            </label>
+          </div>
+          <button type="button" class="btn-header btn-gold" style="min-height:38px; padding:5px 12px;" onclick="openProjectModal()">
+            <span>＋ マイ工事作成</span>
+          </button>
+        </div>
+
+        <div id="projectChipsContainer" class="project-chips-scroll"></div>
+        <div id="selectedProjectHeader" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; margin-top:8px; border-top:1px solid rgba(243,214,119,0.3);"></div>
+      </section>
+
+      <!-- 2. KPI DASHBOARD STRIP -->
+      <section class="kpi-strip" id="kpiStrip"></section>
+
+      <!-- 3. COLLAPSIBLE TASK REGISTRATION PANEL -->
+      <section class="card-box">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <button type="button" onclick="toggleCreatePanel()" style="display:flex; align-items:center; gap:8px; text-align:left;">
+            <h2 class="section-title">新規タスク登録</h2>
+            <span id="createPanelToggleLabel" style="font-size:0.76rem; font-weight:800; color:var(--gold-600);">▼ 閉じる</span>
+          </button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-tool" style="min-height:38px; font-size:0.78rem;" onclick="openWeatherDelayModal()">
+              <span>☔ 天候順延</span>
+            </button>
+            <button type="button" class="btn-tool gold" style="min-height:38px; font-size:0.78rem;" onclick="openTemplateModal('apply')">
+              <span>📋 テンプレート一括</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="createTaskForm" onsubmit="handleCreateTask(event)" style="display:flex; flex-direction:column; gap:11px; margin-top:12px;">
+          <!-- Title + Voice -->
+          <div>
+            <label class="field-label" for="newTaskTitle">
+              <span>タスク内容（必須・手入力 / 音声入力）</span>
+              <span style="color:var(--gold-600); font-size:0.72rem;">マイクで音声入力可</span>
+            </label>
+            <div class="input-with-mic">
+              <input type="text" id="newTaskTitle" class="input-field" placeholder="例：3階スラブ配筋検査の是正確認・写真撮影" required />
+              <button type="button" id="btnMicNewTitle" class="btn-mic" onclick="toggleVoiceInput('newTaskTitle', 'btnMicNewTitle')" title="音声入力">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Deadline + 7 Presets & Assignee -->
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="newTaskDueDate">期限日（2日前:緑 / 1日前:黄 / 当日・超過:赤）</label>
+              <input type="date" id="newTaskDueDate" class="input-field" onchange="highlightPresetChip()" />
+              <div class="chip-row" id="duePresetChips">
+                <button type="button" class="chip-btn" data-preset="today" onclick="applyDatePreset('today')">今日</button>
+                <button type="button" class="chip-btn" data-preset="tomorrow" onclick="applyDatePreset('tomorrow')">明日</button>
+                <button type="button" class="chip-btn" data-preset="in2" onclick="applyDatePreset('in2')">2日後</button>
+                <button type="button" class="chip-btn" data-preset="in3" onclick="applyDatePreset('in3')">3日後</button>
+                <button type="button" class="chip-btn" data-preset="in7" onclick="applyDatePreset('in7')">1週間後</button>
+                <button type="button" class="chip-btn" data-preset="monthEnd" onclick="applyDatePreset('monthEnd')">今月末</button>
+                <button type="button" class="chip-btn danger" data-preset="clear" onclick="applyDatePreset('clear')">クリア</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="newTaskAssignee">担当者（手入力・音声・クイック選択）</label>
+              <div class="input-with-mic">
+                <input type="text" id="newTaskAssignee" class="input-field" placeholder="例：HIRO / 田中職長 / 設備班" />
+                <button type="button" id="btnMicNewAssignee" class="btn-mic" onclick="toggleVoiceInput('newTaskAssignee', 'btnMicNewAssignee')" title="担当者音声入力">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </button>
+              </div>
+              <div class="chip-row" id="assigneeQuickChips"></div>
+            </div>
+          </div>
+
+          <!-- Phase, Priority, Ball -->
+          <div class="form-grid-3">
+            <div>
+              <label class="field-label" for="newTaskPhase">工程フェーズ</label>
+              <select id="newTaskPhase" class="select-field"></select>
+            </div>
+            <div>
+              <label class="field-label" for="newTaskPriority">優先度</label>
+              <select id="newTaskPriority" class="select-field">
+                <option value="urgent">🔥 至急</option>
+                <option value="high">▲ 高</option>
+                <option value="normal" selected>● 標準</option>
+                <option value="low">▼ 低</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="newTaskBall">ボール（待ち先）</label>
+              <select id="newTaskBall" class="select-field"></select>
+            </div>
+          </div>
+
+          <!-- Safety / KY Tags -->
+          <div>
+            <label class="field-label">⚠️ 安全・KY・現場条件タグ（複数選択可）</label>
+            <div id="newTaskSafetyPills" class="chip-row"></div>
+          </div>
+
+          <!-- Initial Memo (Voice) -->
+          <div>
+            <label class="field-label" for="newTaskMemo">初期備考メモ（任意・音声入力可）</label>
+            <div class="input-with-mic">
+              <input type="text" id="newTaskMemo" class="input-field" placeholder="現場の注意点や指示メモがあれば入力..." />
+              <button type="button" id="btnMicNewMemo" class="btn-mic" onclick="toggleVoiceInput('newTaskMemo', 'btnMicNewMemo')" title="備考音声入力">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recurrence, Pin, Photo Upload & Submit -->
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:4px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <select id="newTaskRecurrence" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" title="繰り返し">
+                <option value="none">🔁 繰り返しなし</option>
+                <option value="weekly">🔁 毎週</option>
+                <option value="biweekly">🔁 隔週</option>
+                <option value="monthly">🔁 毎月</option>
+              </select>
+
+              <label style="display:inline-flex; align-items:center; gap:5px; min-height:40px; font-size:0.8rem; font-weight:800; color:var(--navy-900); cursor:pointer; background:var(--gold-100); padding:6px 10px; border-radius:8px; border:1px solid var(--gold-500);">
+                <input type="checkbox" id="newTaskPinned" />
+                <span>📌 ピン留め</span>
+              </label>
+
+              <label class="btn-tool" style="min-height:40px; font-size:0.8rem; cursor:pointer;">
+                <span>📷 写真読み込み</span>
+                <input type="file" id="newTaskPhotoInput" accept="image/*" multiple class="hidden" onchange="handleNewTaskPhotoSelect(event)" />
+              </label>
+              <span id="newTaskPhotoCountBadge" style="font-size:0.78rem; font-weight:800; color:var(--navy-800);"></span>
+            </div>
+
+            <button type="submit" class="btn-header btn-gold" style="min-height:46px; padding:10px 22px; font-size:0.95rem;">
+              <span>＋ タスクを登録する</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. SORT, FILTER, OUTDOOR SIMPLE MODE & PDF EXPORT -->
+      <section class="card-box">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <h2 class="section-title" id="activeTaskListHeading">進行中タスク一覧</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="btnOutdoorMode" class="btn-tool" style="min-height:40px; font-size:0.78rem;" onclick="toggleOutdoorSimpleMode()">
+              <span>👁 シンプル拡大</span>
+            </button>
+            <button type="button" class="btn-tool" style="min-height:40px; font-size:0.78rem;" onclick="openBriefingModal('share')">
+              <span>💬 共有文作成</span>
+            </button>
+            <button type="button" class="btn-tool navy" style="min-height:40px; font-size:0.78rem;" onclick="exportProjectPDF()">
+              <span>📄 PDF出力</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-wrap">
+          <select id="sortSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()">
+            <option value="dueDate">並替: 期限が近い順</option>
+            <option value="updatedAt">並替: 更新順</option>
+            <option value="createdAt">並替: 登録順</option>
+            <option value="priority">並替: 優先度順</option>
+            <option value="phase">並替: 工程順</option>
+            <option value="assignee">並替: 担当者順</option>
+          </select>
+
+          <select id="filterModeSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()">
+            <option value="all">表示: すべて</option>
+            <option value="alerts">🚨 アラートのみ</option>
+            <option value="urgentHigh">🔥 至急・高のみ</option>
+            <option value="safety">⚠️ 安全/KYのみ</option>
+            <option value="waitingBall">⏳ 相手待ちのみ</option>
+          </select>
+
+          <select id="filterPhaseSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()"></select>
+          <select id="filterBallSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()"></select>
+          <select id="filterAssigneeSelect" class="select-field" style="min-height:40px; width:auto; font-size:0.8rem;" onchange="changeSortFilter()"></select>
+
+          <div class="input-with-mic" style="flex:1; min-width:160px;">
+            <input type="text" id="taskKeywordFilter" class="input-field" style="min-height:40px; font-size:0.82rem;" placeholder="キーワード検索..." oninput="renderTaskLists()" />
+            <button type="button" id="btnMicFilter" class="btn-mic" style="width:32px; height:32px;" onclick="toggleVoiceInput('taskKeywordFilter', 'btnMicFilter', renderTaskLists)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="activeTasksContainer" class="task-list" style="margin-top:12px;"></div>
+
+        <!-- 完了済みタスク アコーディオン -->
+        <div style="margin-top:18px; border-top:2px solid #e2e8f0; padding-top:12px;">
+          <button type="button" onclick="toggleCompletedAccordion()" style="width:100%; min-height:44px; display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:#f1f5f9; border-radius:9px; font-weight:900; font-size:0.86rem; color:var(--navy-800);">
+            <span id="completedSectionTitle">✅ 完了済みタスク（0件）</span>
+            <span id="completedAccordionArrow">▼</span>
+          </button>
+          <div id="completedTasksContainer" class="task-list" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1: ADMIN APPROVAL PANEL & CLOUD SYNC ("👑 承認管理")
+       ========================================================================= -->
+  <div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAdminModal()">
+    <div class="modal-box" style="max-width:720px;">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--gold-400);">ADMIN APPROVAL & CLOUD SYNC</div>
+          <h3 style="font-size:1.05rem; font-weight:900;">👑 利用者承認管理・クラウド連携</h3>
+        </div>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeAdminModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-bar">
+          <button type="button" id="adminTabUsersBtn" class="tab-btn active" onclick="switchAdminTab('users')">👥 申請・アカウント一覧</button>
+          <button type="button" id="adminTabCloudBtn" class="tab-btn" onclick="switchAdminTab('cloud')">☁️ クラウド承認連携設定</button>
+        </div>
+
+        <!-- ユーザー一覧 -->
+        <div id="adminUsersPane" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="adminUsersSummary" style="font-size:0.82rem; font-weight:900; color:var(--navy-900);"></span>
+            <button type="button" class="btn-tool" style="min-height:36px; font-size:0.76rem;" onclick="refreshCloudUsers()">🔄 最新状態に同期</button>
+          </div>
+          <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- Firebase Realtime Database REST URL 設定 -->
+        <div id="adminCloudPane" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px; font-size:0.82rem; color:var(--text-sub); line-height:1.6;">
+            複数端末（社員・協力会社のスマホ）から利用申請を受け取り、管理者のスマホからリアルタイム承認する場合は、Firebase Realtime Database の URL を設定してください（外部スクリプト不要・標準 fetch 通信で動作します）。未設定時は端末内ローカル承認モードで動作します。
+          </div>
+          <div>
+            <label class="field-label" for="cloudDbUrlInput">Firebase Realtime Database URL（任意）</label>
+            <input type="url" id="cloudDbUrlInput" class="input-field" placeholder="例：https://hiro-tasuku-default-rtdb.firebaseio.com" />
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-tool" onclick="clearCloudDbUrl()">ローカルモードに戻す</button>
+            <button type="button" class="btn-header btn-gold" onclick="saveCloudDbUrl()">設定を保存して同期</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-tool navy" onclick="closeAdminModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: TASK REMARKS, SUBTASKS & RED-PEN PHOTOS ("備考・詳細")
+       ========================================================================= -->
+  <div id="taskDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeTaskDetailModal()">
+    <div class="modal-box" style="max-width:820px;">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--gold-400);">TASK REMARKS / SUBTASKS / PHOTO MARKUP</div>
+          <h3 id="detailModalHeading" style="font-size:1.05rem; font-weight:900;">タスク詳細・備考・現場写真</h3>
+        </div>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeTaskDetailModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 基本項目編集 -->
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:11px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label class="field-label" for="editTaskTitle">タスク名</label>
+            <div class="input-with-mic">
+              <input type="text" id="editTaskTitle" class="input-field" />
+              <button type="button" id="btnMicEditTitle" class="btn-mic" onclick="toggleVoiceInput('editTaskTitle', 'btnMicEditTitle')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="field-label" for="editTaskAssignee">担当者</label>
+              <input type="text" id="editTaskAssignee" class="input-field" />
+            </div>
+            <div>
+              <label class="field-label" for="editTaskDueDate">期限日</label>
+              <input type="date" id="editTaskDueDate" class="input-field" />
+            </div>
+            <div>
+              <label class="field-label" for="editTaskPhase">工程フェーズ</label>
+              <select id="editTaskPhase" class="select-field"></select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="field-label" for="editTaskPriority">優先度</label>
+              <select id="editTaskPriority" class="select-field">
+                <option value="urgent">🔥 至急</option>
+                <option value="high">▲ 高</option>
+                <option value="normal">● 標準</option>
+                <option value="low">▼ 低</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="editTaskBall">ボール（待ち先）</label>
+              <select id="editTaskBall" class="select-field"></select>
+            </div>
+            <div>
+              <label class="field-label" for="editTaskRecurrence">繰り返し周期</label>
+              <select id="editTaskRecurrence" class="select-field">
+                <option value="none">なし</option>
+                <option value="weekly">毎週</option>
+                <option value="biweekly">隔週</option>
+                <option value="monthly">毎月</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">⚠️ 安全・現場条件タグ</label>
+            <div id="editTaskSafetyPills" class="chip-row"></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              <input type="checkbox" id="editTaskPinned" />
+              <span>📌 最上部にピン留め固定</span>
+            </label>
+            <button type="button" class="btn-header btn-gold" style="min-height:40px;" onclick="saveTaskBasicEdits()">基本情報を保存</button>
+          </div>
+        </div>
+
+        <!-- 小項目チェックリスト -->
+        <div style="border:1.5px solid #cbd5e1; border-radius:11px; padding:12px;">
+          <div class="field-label">
+            <span style="font-size:0.88rem; color:var(--navy-900);">☑ 小項目チェックリスト（サブタスク）</span>
+            <span id="detailSubtaskCounter" style="color:var(--gold-600);">0/0 完了</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <div class="input-with-mic" style="flex:1;">
+              <input type="text" id="newSubtaskInput" class="input-field" style="min-height:42px;" placeholder="小項目を追加..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addSubtaskItem();}" />
+              <button type="button" id="btnMicSubtask" class="btn-mic" style="width:32px; height:32px;" onclick="toggleVoiceInput('newSubtaskInput', 'btnMicSubtask')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn-tool navy" style="min-height:42px;" onclick="addSubtaskItem()">追加</button>
+          </div>
+          <div id="detailSubtasksList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- 備考メモ -->
+        <div style="border:1.5px solid #cbd5e1; border-radius:11px; padding:12px;">
+          <div class="field-label">
+            <span style="font-size:0.88rem; color:var(--navy-900);">📝 備考メモ（手入力・音声対応）</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <select id="memoCategorySelect" class="select-field" style="min-height:42px; width:auto; font-size:0.8rem;">
+              <option value="現場状況">現場状況</option>
+              <option value="指示事項">指示事項</option>
+              <option value="是正箇所">是正箇所</option>
+              <option value="資材/搬入">資材/搬入</option>
+              <option value="近隣/関係者">近隣/関係者</option>
+              <option value="確認事項">確認事項</option>
+            </select>
+            <div class="input-with-mic" style="flex:1; min-width:190px;">
+              <input type="text" id="newMemoTextInput" class="input-field" style="min-height:42px;" placeholder="備考メモを入力または音声録音..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addRemarkMemo();}" />
+              <button type="button" id="btnMicMemo" class="btn-mic" style="width:32px; height:32px;" onclick="toggleVoiceInput('newMemoTextInput', 'btnMicMemo')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn-tool gold" style="min-height:42px;" onclick="addRemarkMemo()">追記</button>
+          </div>
+          <div id="detailMemosList" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
+        </div>
+
+        <!-- 現場写真・赤ペン指示 -->
+        <div style="border:1.5px solid #cbd5e1; border-radius:11px; padding:12px;">
+          <div class="field-label">
+            <span style="font-size:0.88rem; color:var(--navy-900);">📷 現場写真・赤ペン指示描画</span>
+            <label class="btn-tool navy" style="min-height:38px; font-size:0.78rem; cursor:pointer;">
+              <span>＋ 写真を追加</span>
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleDetailPhotoUpload(event)" />
+            </label>
+          </div>
+          <div id="detailPhotosGrid" class="photo-grid"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-tool" style="color:#b91c1c; border-color:#fca5a5; margin-right:auto;" onclick="deleteCurrentDetailTask()">このタスクを削除</button>
+        <button type="button" class="btn-tool navy" onclick="closeTaskDetailModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: RED-PEN PHOTO MARKUP EDITOR ("✏️ 赤ペン指示")
+       ========================================================================= -->
+  <div id="photoMarkupModal" class="modal-backdrop hidden" style="z-index:75;">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.02rem; font-weight:900;">✏️ 現場写真 赤ペン指示・マーキング</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closePhotoMarkupModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:#f1f5f9; padding:8px; border-radius:10px;">
+          <button type="button" class="chip-btn active" id="toolPenRed" onclick="setMarkupTool('penRed')">🖊 赤ペン</button>
+          <button type="button" class="chip-btn" id="toolCircleRed" onclick="setMarkupTool('circleRed')">⭕ 赤丸</button>
+          <button type="button" class="chip-btn" id="toolArrowRed" onclick="setMarkupTool('arrowRed')">↗ 赤矢印</button>
+          <button type="button" class="chip-btn" id="toolPenYellow" onclick="setMarkupTool('penYellow')">🖍 黄マーカー</button>
+          <button type="button" class="chip-btn" onclick="undoMarkupStroke()">↩ 1画戻す</button>
+          <button type="button" class="chip-btn danger" onclick="resetMarkupCanvas()">全消去</button>
+        </div>
+        <div class="canvas-stage"><canvas id="markupCanvas"></canvas></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-tool" onclick="closePhotoMarkupModal()">キャンセル</button>
+        <button type="button" class="btn-header btn-gold" onclick="saveMarkupPhoto()">💾 マーキングを保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: CREATE / EDIT MY PROJECT ("マイ工事作成・アーカイブ")
+       ========================================================================= -->
+  <div id="projectModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProjectModal()">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 id="projectModalTitle" style="font-size:1.05rem; font-weight:900;">🏗 マイ工事の新規登録</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeProjectModal()">×</button>
+      </div>
+      <form onsubmit="handleSaveProject(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editProjectId" />
+          <div>
+            <label class="field-label" for="projectNameInput">工事名（必須）</label>
+            <div class="input-with-mic">
+              <input type="text" id="projectNameInput" class="input-field" placeholder="例：〇〇マンション大規模修繕工事" required />
+              <button type="button" id="btnMicProjName" class="btn-mic" onclick="toggleVoiceInput('projectNameInput', 'btnMicProjName')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="projectTypeInput">工事区分</label>
+              <select id="projectTypeInput" class="select-field">
+                <option value="大規模修繕">大規模修繕</option>
+                <option value="外装改修">外装改修</option>
+                <option value="防水">防水</option>
+                <option value="塗装">塗装</option>
+                <option value="仮設">仮設</option>
+                <option value="内装">内装</option>
+                <option value="設備">設備</option>
+                <option value="点検">点検</option>
+                <option value="その他">その他</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="projectClientInput">発注者・元請名</label>
+              <input type="text" id="projectClientInput" class="input-field" placeholder="例：〇〇管理組合" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="projectSiteMemoInput">現場メモ（鍵番号・搬入時間・連絡先等）</label>
+            <textarea id="projectSiteMemoInput" class="textarea-field" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnArchiveProject" class="btn-tool hidden" onclick="toggleArchiveCurrentEditProject()">📦 アーカイブ</button>
+          <button type="button" class="btn-tool" onclick="closeProjectModal()">キャンセル</button>
+          <button type="submit" class="btn-header btn-gold">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 5: WEATHER DELAY BULK SLIDE ("☔ 天候順延")
+       ========================================================================= -->
+  <div id="weatherDelayModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeWeatherDelayModal()">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.02rem; font-weight:900;">☔ 天候順延・タスク期限の一括スライド</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeWeatherDelayModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="weatherTargetScope">対象範囲</label>
+          <select id="weatherTargetScope" class="select-field">
+            <option value="allIncomplete">未完了タスクすべて（期限あり）</option>
+            <option value="overdueOnly">期限超過・本日期限のみ</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="weatherSlideDays">順延日数（1〜14日）</label>
+          <input type="number" id="weatherSlideDays" class="input-field" value="1" min="1" max="14" />
+          <div class="chip-row">
+            <button type="button" class="chip-btn" onclick="document.getElementById('weatherSlideDays').value=1">+1日</button>
+            <button type="button" class="chip-btn" onclick="document.getElementById('weatherSlideDays').value=2">+2日</button>
+            <button type="button" class="chip-btn" onclick="document.getElementById('weatherSlideDays').value=3">+3日</button>
+            <button type="button" class="chip-btn" onclick="document.getElementById('weatherSlideDays').value=7">+1週間</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-tool" onclick="closeWeatherDelayModal()">キャンセル</button>
+        <button type="button" class="btn-header btn-gold" onclick="executeWeatherDelaySlide()">一括スライド実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 6: MORNING BRIEFING & LINE SHARE TEXT GENERATOR
+       ========================================================================= -->
+  <div id="briefingModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBriefingModal()">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem; font-weight:900;">🚨 朝礼アラート一覧 ＆ 💬 LINE共有文作成</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeBriefingModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-bar">
+          <button type="button" id="tabBtnBriefingAlerts" class="tab-btn active" onclick="switchBriefingTab('alerts')">🚨 期限アラート一覧</button>
+          <button type="button" id="tabBtnBriefingShare" class="tab-btn" onclick="switchBriefingTab('share')">💬 LINE・共有文作成</button>
+        </div>
+
+        <div id="briefingAlertsPane" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btnAlertScopeCurrent" class="chip-btn active" onclick="setAlertScope('current')">選択中の工事のみ</button>
+              <button type="button" id="btnAlertScopeAll" class="chip-btn" onclick="setAlertScope('all')">全マイ工事横断</button>
+            </div>
+            <span id="alertSummaryText" style="font-size:0.8rem; font-weight:900;"></span>
+          </div>
+          <div id="briefingAlertsList" style="display:flex; flex-direction:column; gap:8px; max-height:400px; overflow-y:auto;"></div>
+        </div>
+
+        <div id="briefingSharePane" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="shareScopeSelect">対象範囲</label>
+              <select id="shareScopeSelect" class="select-field" onchange="generateShareText()">
+                <option value="current">選択中の工事のみ</option>
+                <option value="all">全マイ工事横断</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="shareFormatSelect">用途別プリセット</label>
+              <select id="shareFormatSelect" class="select-field" onchange="generateShareText()">
+                <option value="morning">朝礼・アラート報告</option>
+                <option value="subcontractor">協力会社への指示</option>
+                <option value="client">施主・管理組合への報告</option>
+                <option value="assignee">担当者別まとめ</option>
+                <option value="completed">完了報告</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="shareGeneratedTextarea" class="textarea-field" rows="10" style="font-size:0.84rem; background:#f8fafc;"></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-tool navy" onclick="copyShareText()">📋 テキストをコピー</button>
+            <button type="button" class="btn-header btn-gold" onclick="webShareText()">📤 LINE等で共有</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-tool" onclick="closeBriefingModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 7: TASK TEMPLATES ("📋 テンプレート")
+       ========================================================================= -->
+  <div id="templateModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeTemplateModal()">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem; font-weight:900;">📋 タスクテンプレート管理・一括追加</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeTemplateModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-bar">
+          <button type="button" id="tplTabBtnApply" class="tab-btn active" onclick="switchTemplateTab('apply')">① 一括追加</button>
+          <button type="button" id="tplTabBtnManage" class="tab-btn" onclick="switchTemplateTab('manage')">② 作成・編集</button>
+        </div>
+
+        <div id="tplApplyPane" style="display:flex; flex-direction:column; gap:11px;">
+          <div id="tplCardsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px;"></div>
+          <div class="form-grid-2" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #cbd5e1;">
+            <div>
+              <label class="field-label" for="tplBaseDateInput">基準日</label>
+              <input type="date" id="tplBaseDateInput" class="input-field" onchange="renderTemplatePreview()" />
+              <div class="chip-row">
+                <button type="button" class="chip-btn" onclick="setTplBaseDate(0)">今日</button>
+                <button type="button" class="chip-btn" onclick="setTplBaseDate(1)">明日</button>
+                <button type="button" class="chip-btn" onclick="setTplBaseDate('nextMon')">来週月曜</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="tplAssigneeInput">一括担当者（任意）</label>
+              <input type="text" id="tplAssigneeInput" class="input-field" placeholder="空欄時は未設定" />
+            </div>
+          </div>
+          <div>
+            <div class="field-label">
+              <span id="tplPreviewCountLabel">追加項目プレビュー</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="chip-btn" onclick="toggleAllTplChecks(true)">全選択</button>
+                <button type="button" class="chip-btn" onclick="toggleAllTplChecks(false)">全解除</button>
+              </div>
+            </div>
+            <div id="tplPreviewItemsList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div id="tplManagePane" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-tool navy" style="min-height:38px;" onclick="startNewTemplateEditor()">＋ 新規テンプレート</button>
+            <button type="button" class="btn-tool" style="min-height:38px;" onclick="importCurrentProjectToTemplate()">📥 現在の工事タスクから作成</button>
+          </div>
+          <div id="tplManageChips" class="chip-row"></div>
+          <input type="hidden" id="editingTplId" />
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="editingTplName">テンプレート名（必須）</label>
+              <input type="text" id="editingTplName" class="input-field" />
+            </div>
+            <div>
+              <label class="field-label" for="editingTplDesc">説明</label>
+              <input type="text" id="editingTplDesc" class="input-field" />
+            </div>
+          </div>
+          <div>
+            <div class="field-label">
+              <span>作業項目</span>
+              <button type="button" class="btn-header btn-gold" style="min-height:36px;" onclick="addTplEditorRow()">＋ 項目追加</button>
+            </div>
+            <div id="tplEditorRowsContainer" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" id="tplFooterApply">
+        <button type="button" class="btn-tool" onclick="closeTemplateModal()">閉じる</button>
+        <button type="button" class="btn-header btn-gold" onclick="executeApplyTemplate()">選択中の工事へ一括追加</button>
+      </div>
+      <div class="modal-footer hidden" id="tplFooterManage">
+        <button type="button" class="btn-tool" style="color:#b91c1c; border-color:#fca5a5; margin-right:auto;" onclick="deleteEditingTemplate()">削除</button>
+        <button type="button" class="btn-tool" onclick="closeTemplateModal()">閉じる</button>
+        <button type="button" class="btn-header btn-gold" onclick="saveEditingTemplate()">テンプレート保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 8: CROSS-PROJECT GLOBAL SEARCH ("🔍 横断検索")
+       ========================================================================= -->
+  <div id="globalSearchModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGlobalSearchModal()">
+    <div class="modal-box" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem; font-weight:900;">🔍 全マイ工事 横断検索</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeGlobalSearchModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-with-mic">
+          <input type="text" id="globalSearchInput" class="input-field" placeholder="タスク名・担当者・備考・小項目を検索..." oninput="runGlobalSearch()" />
+          <button type="button" id="btnMicGlobalSearch" class="btn-mic" onclick="toggleVoiceInput('globalSearchInput', 'btnMicGlobalSearch', runGlobalSearch)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          </button>
+        </div>
+        <div id="globalSearchResults" style="display:flex; flex-direction:column; gap:8px; max-height:400px; overflow-y:auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-tool" onclick="closeGlobalSearchModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 9: BACKUP, RESTORE & STORAGE METER ("💾 設定・バックアップ")
+       ========================================================================= -->
+  <div id="backupModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBackupModal()">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem; font-weight:900;">💾 オフライン容量・JSONバックアップ復元</h3>
+        <button type="button" style="color:#cbd5e1; font-size:1.6rem;" onclick="closeBackupModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px;">
+          <div style="font-size:0.82rem; font-weight:900; color:var(--navy-900); margin-bottom:6px;">IndexedDB ローカル保存容量</div>
+          <div style="width:100%; height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:6px;">
+            <div id="storageFillBar" style="height:100%; width:5%; background:linear-gradient(90deg, var(--navy-800), var(--gold-500));"></div>
+          </div>
+          <div id="storageUsageText" style="font-size:0.78rem; color:var(--text-sub); font-weight:800;">計算中...</div>
+        </div>
+
+        <button type="button" class="btn-header btn-gold" style="width:100%;" onclick="exportBackupJSON()">
+          ⬇ 全データ（工事・写真・テンプレート・ユーザー）をJSON保存
+        </button>
+
+        <div style="border-top:1.5px solid #e2e8f0; padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+          <label class="field-label" for="restoreFileInput">JSONバックアップファイルから復元</label>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" class="input-field" style="padding:8px;" />
+          <div class="form-grid-2">
+            <button type="button" class="btn-tool navy" onclick="executeRestoreJSON('merge')">🔀 既存データと統合</button>
+            <button type="button" class="btn-tool" style="color:#b91c1c; border-color:#fca5a5;" onclick="executeRestoreJSON('overwrite')">⚠️ 完全上書き復元</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-tool" onclick="closeBackupModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 PRINT / PDF AREA -->
+  <section id="printArea"></section>
+
+  <!-- TOAST & UNDO STACK -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    /* =========================================================================
+       1. HIGH-DETAIL INLINE SVG FALLBACK (NAVY + DOUBLE GOLD + HIRO TASUKU)
+       ========================================================================= */
+    const HIRO_TASUKU_FALLBACK_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+        <defs>
+          <linearGradient id="gGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F3D677"/>
+            <stop offset="50%" stop-color="#D4AF37"/>
+            <stop offset="100%" stop-color="#B8860B"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="120" height="120" rx="24" fill="#0B192E"/>
+        <rect x="6" y="6" width="108" height="108" rx="20" fill="none" stroke="url(#gGold)" stroke-width="3.2"/>
+        <rect x="12" y="12" width="96" height="96" rx="15" fill="none" stroke="url(#gGold)" stroke-width="1.3"/>
+        <rect x="36" y="22" width="42" height="48" rx="6" fill="#FFFFFF" stroke="url(#gGold)" stroke-width="2.6"/>
+        <rect x="36" y="22" width="42" height="11" rx="4" fill="url(#gGold)"/>
+        <line x1="44" y1="41" x2="68" y2="41" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="44" y1="49" x2="68" y2="49" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="44" y1="57" x2="60" y2="57" stroke="#D4AF37" stroke-width="2.4" stroke-linecap="round"/>
+        <g transform="translate(81, 31) rotate(35)">
+          <rect x="0" y="0" width="8" height="28" rx="2" fill="#FFFFFF" stroke="url(#gGold)" stroke-width="2"/>
+          <polygon points="0,28 8,28 4,35" fill="url(#gGold)"/>
+        </g>
+        <text x="60" y="88" text-anchor="middle" fill="url(#gGold)" font-family="sans-serif" font-weight="900" font-size="16" letter-spacing="1">HIRO</text>
+        <line x1="34" y1="92.5" x2="86" y2="92.5" stroke="url(#gGold)" stroke-width="1.6"/>
+        <text x="60" y="104" text-anchor="middle" fill="url(#gGold)" font-family="sans-serif" font-weight="800" font-size="10.5" letter-spacing="1.2">TASUKU</text>
+      </svg>
+    `;
+
+    function initBrandingPWAAndOffline() {
+      document.querySelectorAll('[data-svg-brand="1"]').forEach(el => {
+        el.innerHTML = HIRO_TASUKU_FALLBACK_SVG;
+      });
+
+      // Dynamic Web App Manifest pointing to ./icon.png
+      try {
+        const iconUrl = new URL('./icon.png', window.location.href).href;
+        const manifest = {
+          name: 'HIROタスク',
+          short_name: 'HIROtasuku',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0B192E',
+          theme_color: '#0B192E',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('dynamicManifest').href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      // Offline Service Worker (Blob URL when served over http/https)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        try {
+          const swCode = `
+            const CACHE = 'hiro-tasuku-final-v1';
+            self.addEventListener('install', e => {
+              self.skipWaiting();
+              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './icon.png']).catch(() => {})));
+            });
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => cached))
+              );
+            });
+          `;
+          const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
+      }
+
+      const updateNet = () => {
+        const b = document.getElementById('networkStatusBadge');
+        if (!b) return;
+        if (navigator.onLine) {
+          b.classList.remove('offline');
+          b.textContent = '● オンライン';
+        } else {
+          b.classList.add('offline');
+          b.textContent = '⚡ オフライン動作中';
+        }
+      };
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
+      updateNet();
+    }
+
+    /* =========================================================================
+       2. CONSTANTS & APPLICATION STATE
+       ========================================================================= */
+    const PHASES = ['未設定', '事前準備', '仮設', '本体施工', '是正対応', '検査立会い', '完了書類', '連絡調整'];
+    const BALL_STATUSES = ['自社対応中', '施主・設計確認待ち', '職人・業者回答待ち', '資材納期待ち', '保留'];
+    const SAFETY_TAGS = ['高所・足場', '火気使用', '重機・揚重', '立入制限', '近隣配慮', '騒音・振動', '雨天注意', '搬入時間制限'];
+    const PRIORITY_WEIGHT = { urgent: 4, high: 3, normal: 2, low: 1 };
+    const PRIORITY_LABELS = { urgent: '🔥 至急', high: '▲ 高', normal: '● 標準', low: '▼ 低' };
+    const RECURRENCE_LABELS = { none: 'なし', weekly: '毎週', biweekly: '隔週', monthly: '毎月' };
+
+    let appState = {
+      projects: [],
+      selectedProjectId: null,
+      showArchived: false,
+      sortBy: 'dueDate',
+      filterMode: 'all',
+      filterPhase: 'all',
+      filterBall: 'all',
+      filterAssignee: 'all',
+      showCompleted: true,
+      outdoorSimple: false
+    };
+    let appTemplates = [];
+    let appUsers = [];
+    let appSettings = {
+      currentUserId: null,
+      pendingUserId: null,
+      cloudDbUrl: ''
+    };
+
+    let selectedNewSafetyTags = new Set();
+    let selectedEditSafetyTags = new Set();
+    let pendingNewTaskPhotos = [];
+    let undoSnapshot = null;
+
+    let currentDetailTaskId = null;
+    let markupPhotoIndex = null;
+    let markupTool = 'penRed';
+    let markupHistory = [];
+    let isDrawing = false;
+    let drawStartX = 0;
+    let drawStartY = 0;
+    let markupBaseImg = null;
+
+    let alertScope = 'current';
+    let selectedTplId = null;
+    let checkedTplIndices = new Set();
+    let tplEditorItems = [];
+    let createPanelOpen = true;
+
+    /* =========================================================================
+       3. INDEXEDDB STORAGE ("HIROTasukuFinalDB", v1)
+       ========================================================================= */
+    const DB_NAME = 'HIROTasukuFinalDB';
+    const DB_VERSION = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('tasks')) d.createObjectStore('tasks', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('templates')) d.createObjectStore('templates', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('users')) d.createObjectStore('users', { keyPath: 'id' });
+          if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings');
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function normalizeTask(t) {
+      return {
+        id: t.id || ('task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        title: t.title || '',
+        assignee: t.assignee || '未設定',
+        dueDate: t.dueDate || '',
+        phase: PHASES.includes(t.phase) ? t.phase : '未設定',
+        priority: PRIORITY_WEIGHT[t.priority] ? t.priority : 'normal',
+        ball: BALL_STATUSES.includes(t.ball) ? t.ball : '自社対応中',
+        ballUpdatedAt: t.ballUpdatedAt || t.updatedAt || Date.now(),
+        safetyTags: Array.isArray(t.safetyTags) ? t.safetyTags : [],
+        recurrence: RECURRENCE_LABELS[t.recurrence] ? t.recurrence : 'none',
+        pinned: Boolean(t.pinned),
+        completed: Boolean(t.completed),
+        subtasks: Array.isArray(t.subtasks) ? t.subtasks : [],
+        memos: Array.isArray(t.memos) ? t.memos : [],
+        photos: Array.isArray(t.photos) ? t.photos : [],
+        createdAt: t.createdAt || Date.now(),
+        updatedAt: t.updatedAt || Date.now()
+      };
+    }
+
+    async function saveAllToStorage() {
+      try {
+        const database = db || await openDB();
+        if (database) {
+          await new Promise((resolve) => {
+            const tx = database.transaction(['projects', 'tasks', 'templates', 'users', 'settings'], 'readwrite');
+            const pStore = tx.objectStore('projects');
+            const tStore = tx.objectStore('tasks');
+            const tplStore = tx.objectStore('templates');
+            const uStore = tx.objectStore('users');
+            const sStore = tx.objectStore('settings');
+
+            pStore.clear(); tStore.clear(); tplStore.clear(); uStore.clear();
+
+            appState.projects.forEach(proj => {
+              const { tasks, ...meta } = proj;
+              pStore.put(meta);
+              (tasks || []).forEach(t => tStore.put({ ...normalizeTask(t), projectId: proj.id }));
+            });
+            appTemplates.forEach(tpl => tplStore.put(tpl));
+            appUsers.forEach(u => uStore.put(u));
+            sStore.put({
+              selectedProjectId: appState.selectedProjectId,
+              showArchived: appState.showArchived,
+              sortBy: appState.sortBy,
+              showCompleted: appState.showCompleted,
+              outdoorSimple: appState.outdoorSimple,
+              ...appSettings
+            }, 'appConfig');
+
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        }
+      } catch (e) {}
+
+      try {
+        localStorage.setItem('hiro_tasuku_final_fb', JSON.stringify({ appState, appTemplates, appUsers, appSettings }));
+      } catch (e) {}
+      updateStorageIndicator();
+    }
+
+    async function loadAllFromStorage() {
+      try {
+        const database = db || await openDB();
+        if (database) {
+          const loaded = await new Promise((resolve) => {
+            const tx = database.transaction(['projects', 'tasks', 'templates', 'users', 'settings'], 'readonly');
+            const pReq = tx.objectStore('projects').getAll();
+            const tReq = tx.objectStore('tasks').getAll();
+            const tplReq = tx.objectStore('templates').getAll();
+            const uReq = tx.objectStore('users').getAll();
+            const sReq = tx.objectStore('settings').get('appConfig');
+
+            tx.oncomplete = () => {
+              resolve({
+                projs: pReq.result || [],
+                tasks: tReq.result || [],
+                tpls: tplReq.result || [],
+                users: uReq.result || [],
+                cfg: sReq.result || null
+              });
+            };
+            tx.onerror = () => resolve(null);
+          });
+
+          if (loaded && (loaded.projs.length > 0 || loaded.users.length > 0)) {
+            loaded.projs.forEach(p => {
+              p.tasks = loaded.tasks.filter(t => t.projectId === p.id).map(normalizeTask);
+            });
+            appState.projects = loaded.projs.length > 0 ? loaded.projs : createInitialSampleProjects();
+            appTemplates = loaded.tpls.length > 0 ? loaded.tpls : createDefaultTemplates();
+            appUsers = loaded.users || [];
+            if (loaded.cfg) {
+              appState.selectedProjectId = loaded.cfg.selectedProjectId || appState.projects[0]?.id || null;
+              appState.showArchived = Boolean(loaded.cfg.showArchived);
+              appState.sortBy = loaded.cfg.sortBy || 'dueDate';
+              appState.showCompleted = loaded.cfg.showCompleted !== false;
+              appState.outdoorSimple = Boolean(loaded.cfg.outdoorSimple);
+              appSettings.currentUserId = loaded.cfg.currentUserId || null;
+              appSettings.pendingUserId = loaded.cfg.pendingUserId || null;
+              appSettings.cloudDbUrl = loaded.cfg.cloudDbUrl || '';
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem('hiro_tasuku_final_fb');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.appState) appState = { ...appState, ...parsed.appState };
+          if (Array.isArray(parsed.appTemplates)) appTemplates = parsed.appTemplates;
+          if (Array.isArray(parsed.appUsers)) appUsers = parsed.appUsers;
+          if (parsed.appSettings) appSettings = { ...appSettings, ...parsed.appSettings };
+          if (appState.projects.length > 0) return;
+        }
+      } catch (e) {}
+
+      appState.projects = createInitialSampleProjects();
+      appState.selectedProjectId = appState.projects[0].id;
+      appTemplates = createDefaultTemplates();
+      appUsers = [];
+      await saveAllToStorage();
+    }
+
+    function updateStorageIndicator() {
+      const textEl = document.getElementById('storageUsageText');
+      const barEl = document.getElementById('storageFillBar');
+      if (!textEl || !barEl) return;
+      try {
+        const bytes = new Blob([JSON.stringify({ appState, appTemplates, appUsers })]).size;
+        const mb = (bytes / (1024 * 1024)).toFixed(2);
+        const pct = Math.min(100, Math.max(4, Math.round((bytes / (50 * 1024 * 1024)) * 100)));
+        textEl.textContent = `${mb} MB 使用中（全工事・写真・ユーザーデータ保護済）`;
+        barEl.style.width = `${pct}%`;
+      } catch (e) {
+        textEl.textContent = 'ローカル保護中';
+      }
+    }
+
+    /* =========================================================================
+       4. APPROVAL-BASED AUTHENTICATION & OPTIONAL FIREBASE REST SYNC
+       ========================================================================= */
+    async function syncUsersWithCloud(pushLocal = false) {
+      const baseUrl = (appSettings.cloudDbUrl || '').trim().replace(/\/+$/, '');
+      if (!baseUrl || !navigator.onLine) return;
+      const endpoint = `${baseUrl}/hiro_tasuku_users.json`;
+      try {
+        if (pushLocal) {
+          const payload = {};
+          appUsers.forEach(u => { payload[u.id] = u; });
+          await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          const res = await fetch(endpoint);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object') {
+              const cloudList = Object.values(data);
+              cloudList.forEach(cu => {
+                const idx = appUsers.findIndex(u => u.id === cu.id);
+                if (idx === -1) appUsers.push(cu);
+                else if ((cu.updatedAt || 0) >= (appUsers[idx].updatedAt || 0)) appUsers[idx] = cu;
+              });
+              await saveAllToStorage();
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderAuthGate() {
+      const gate = document.getElementById('authGate');
+      const shell = document.getElementById('appShell');
+      const setupPane = document.getElementById('authSetupPane');
+      const normalPane = document.getElementById('authNormalPane');
+      const pendingPane = document.getElementById('authPendingPane');
+
+      const currentUser = appUsers.find(u => u.id === appSettings.currentUserId);
+      if (currentUser && (currentUser.status === 'approved' || currentUser.role === 'admin')) {
+        gate.classList.add('hidden');
+        shell.classList.remove('hidden');
+        document.getElementById('loggedInUserLabel').textContent = `${currentUser.role === 'admin' ? '👑 ' : ''}${currentUser.name}`;
+        const adminBtn = document.getElementById('btnAdminPanelHeader');
+        if (currentUser.role === 'admin') {
+          adminBtn.classList.remove('hidden');
+          const pendingCount = appUsers.filter(u => u.status === 'pending').length;
+          const badge = document.getElementById('headerPendingCount');
+          badge.textContent = pendingCount;
+          badge.classList.toggle('hidden', pendingCount === 0);
+        } else {
+          adminBtn.classList.add('hidden');
+        }
+        renderAll();
+        return;
+      }
+
+      // 未認証・承認待ちはメイン画面を完全非表示
+      shell.classList.add('hidden');
+      gate.classList.remove('hidden');
+      setupPane.classList.add('hidden');
+      normalPane.classList.add('hidden');
+      pendingPane.classList.add('hidden');
+
+      const hasAdmin = appUsers.some(u => u.role === 'admin');
+      if (!hasAdmin) {
+        setupPane.classList.remove('hidden');
+        return;
+      }
+
+      const pendingUser = appUsers.find(u => u.id === appSettings.pendingUserId && u.status === 'pending');
+      if (pendingUser) {
+        pendingPane.classList.remove('hidden');
+        document.getElementById('pendingUserInfoText').textContent =
+          `申請者: ${pendingUser.name}（${pendingUser.company || '所属未設定'} / ID: ${pendingUser.loginId}）\n管理者が承認を完了すると利用できるようになります。`;
+        return;
+      }
+
+      normalPane.classList.remove('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('authTabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('authTabApplyBtn').classList.toggle('active', !isLogin);
+      document.getElementById('authLoginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('authApplyForm').classList.toggle('hidden', isLogin);
+    }
+
+    async function handleAdminSetup(e) {
+      e.preventDefault();
+      const name = document.getElementById('setupAdminName').value.trim();
+      const loginId = document.getElementById('setupAdminId').value.trim();
+      const passcode = document.getElementById('setupAdminPass').value;
+      const pin = document.getElementById('setupAdminPin').value.trim();
+      if (!name || !loginId || passcode.length < 4) return;
+
+      const now = Date.now();
+      const adminUser = {
+        id: 'usr_' + now,
+        name,
+        company: '管理者（オーナー）',
+        loginId,
+        passcode,
+        pin,
+        role: 'admin',
+        status: 'approved',
+        createdAt: now,
+        updatedAt: now
+      };
+      appUsers.push(adminUser);
+      appSettings.currentUserId = adminUser.id;
+      await saveAllToStorage();
+      await syncUsersWithCloud(true);
+      showToast(`👑 初期管理者「${name}」としてログインしました。`);
+      renderAuthGate();
+    }
+
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      await syncUsersWithCloud(false);
+      const loginId = document.getElementById('loginUserId').value.trim();
+      const passcode = document.getElementById('loginUserPass').value;
+      const found = appUsers.find(u => u.loginId === loginId && u.passcode === passcode);
+
+      if (!found) {
+        showToast('ログインIDまたはパスコードが正しくありません。', true);
+        return;
+      }
+      if (found.status === 'suspended') {
+        showToast('このアカウントは現在利用停止中です。管理者へご確認ください。', true);
+        return;
+      }
+      if (found.status === 'pending' && found.role !== 'admin') {
+        appSettings.pendingUserId = found.id;
+        await saveAllToStorage();
+        renderAuthGate();
+        return;
+      }
+
+      appSettings.currentUserId = found.id;
+      appSettings.pendingUserId = null;
+      await saveAllToStorage();
+      showToast(`ようこそ、${found.name} さん。`);
+      renderAuthGate();
+    }
+
+    async function handleUserApply(e) {
+      e.preventDefault();
+      const name = document.getElementById('applyName').value.trim();
+      const company = document.getElementById('applyCompany').value.trim();
+      const loginId = document.getElementById('applyLoginId').value.trim();
+      const passcode = document.getElementById('applyPass').value;
+
+      if (appUsers.some(u => u.loginId === loginId)) {
+        showToast('そのログインIDは既に登録されています。別のIDを指定してください。', true);
+        return;
+      }
+
+      const now = Date.now();
+      const newUser = {
+        id: 'usr_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        name,
+        company,
+        loginId,
+        passcode,
+        role: 'user',
+        status: 'pending',
+        createdAt: now,
+        updatedAt: now
+      };
+      appUsers.push(newUser);
+      appSettings.pendingUserId = newUser.id;
+      await saveAllToStorage();
+      await syncUsersWithCloud(true);
+      showToast('利用申請を送信しました。管理者の承認をお待ちください。');
+      renderAuthGate();
+    }
+
+    async function recheckPendingStatus() {
+      await syncUsersWithCloud(false);
+      const u = appUsers.find(x => x.id === appSettings.pendingUserId);
+      if (u && u.status === 'approved') {
+        appSettings.currentUserId = u.id;
+        appSettings.pendingUserId = null;
+        await saveAllToStorage();
+        showToast('✅ 承認が確認されました！利用を開始します。');
+        renderAuthGate();
+      } else if (u && u.status === 'suspended') {
+        showToast('利用申請が停止または却下されています。管理者へご確認ください。', true);
+      } else {
+        showToast('まだ承認待ちの状態です。管理者の承認完了後に再度お試しください。');
+      }
+    }
+
+    async function returnToLoginFromPending() {
+      appSettings.pendingUserId = null;
+      await saveAllToStorage();
+      renderAuthGate();
+    }
+
+    async function handleLogout() {
+      appSettings.currentUserId = null;
+      await saveAllToStorage();
+      showToast('ログアウトしました。');
+      renderAuthGate();
+    }
+
+    /* =========================================================================
+       5. ADMIN APPROVAL PANEL MODAL
+       ========================================================================= */
+    function openAdminModal() {
+      document.getElementById('cloudDbUrlInput').value = appSettings.cloudDbUrl || '';
+      switchAdminTab('users');
+      document.getElementById('adminModal').classList.remove('hidden');
+      refreshCloudUsers();
+    }
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      const isUsers = tab === 'users';
+      document.getElementById('adminTabUsersBtn').classList.toggle('active', isUsers);
+      document.getElementById('adminTabCloudBtn').classList.toggle('active', !isUsers);
+      document.getElementById('adminUsersPane').classList.toggle('hidden', !isUsers);
+      document.getElementById('adminCloudPane').classList.toggle('hidden', isUsers);
+      if (isUsers) renderAdminUsersList();
+    }
+
+    async function refreshCloudUsers() {
+      await syncUsersWithCloud(false);
+      renderAdminUsersList();
+    }
+
+    function renderAdminUsersList() {
+      const pending = appUsers.filter(u => u.status === 'pending').length;
+      const approved = appUsers.filter(u => u.status === 'approved').length;
+      document.getElementById('adminUsersSummary').textContent = `承認待ち: ${pending}名 ／ 承認済: ${approved}名 ／ 合計: ${appUsers.length}名`;
+
+      const container = document.getElementById('adminUsersList');
+      container.innerHTML = appUsers.map(u => {
+        const isSelf = u.id === appSettings.currentUserId;
+        const stBadge = u.status === 'approved'
+          ? '<span class="badge badge-due-green">✅ 承認済</span>'
+          : u.status === 'pending'
+          ? '<span class="badge badge-due-yellow">⏳ 承認待ち</span>'
+          : '<span class="badge badge-due-red">⛔ 停止中</span>';
+        return `
+          <div style="padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; background:#f8fafc; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                ${stBadge}
+                ${u.role === 'admin' ? '<span class="badge badge-pin">👑 管理者</span>' : ''}
+                <strong style="color:var(--navy-900);">${escapeHtml(u.name)}</strong>
+              </div>
+              <div style="font-size:0.75rem; color:#475569;">所属: ${escapeHtml(u.company || '-')} ／ ID: ${escapeHtml(u.loginId)}</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              ${u.status !== 'approved' ? `<button type="button" class="btn-mini" style="background:#10b981; color:#fff; border:none;" onclick="adminUpdateUser('${u.id}', 'approve')">✅ 承認</button>` : ''}
+              ${!isSelf && u.status !== 'suspended' ? `<button type="button" class="btn-mini" style="background:#f59e0b; color:#0B192E; border:none;" onclick="adminUpdateUser('${u.id}', 'suspend')">⛔ 停止</button>` : ''}
+              ${!isSelf ? `<button type="button" class="btn-mini" onclick="adminUpdateUser('${u.id}', 'toggleAdmin')">${u.role === 'admin' ? '一般へ' : '管理者付与'}</button>` : ''}
+              ${!isSelf ? `<button type="button" class="btn-mini" style="color:#b91c1c;" onclick="adminUpdateUser('${u.id}', 'delete')">削除</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adminUpdateUser(userId, action) {
+      const idx = appUsers.findIndex(u => u.id === userId);
+      if (idx === -1) return;
+      if (action === 'delete') {
+        appUsers.splice(idx, 1);
+      } else {
+        const u = appUsers[idx];
+        if (action === 'approve') u.status = 'approved';
+        else if (action === 'suspend') u.status = 'suspended';
+        else if (action === 'toggleAdmin') u.role = u.role === 'admin' ? 'user' : 'admin';
+        u.updatedAt = Date.now();
+      }
+      await saveAllToStorage();
+      await syncUsersWithCloud(true);
+      renderAdminUsersList();
+      renderAuthGate();
+      showToast('アカウント状態を更新しました。');
+    }
+
+    async function saveCloudDbUrl() {
+      appSettings.cloudDbUrl = document.getElementById('cloudDbUrlInput').value.trim();
+      await saveAllToStorage();
+      await syncUsersWithCloud(true);
+      showToast('☁️ クラウド承認連携URLを保存・同期しました。');
+    }
+
+    async function clearCloudDbUrl() {
+      appSettings.cloudDbUrl = '';
+      document.getElementById('cloudDbUrlInput').value = '';
+      await saveAllToStorage();
+      showToast('ローカル承認モードへ切り替えました。');
+    }
+
+    /* =========================================================================
+       6. SAMPLE DATA, DEFAULT TEMPLATES & UTILITIES
+       ========================================================================= */
+    function getOffsetDateYMD(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createInitialSampleProjects() {
+      const now = Date.now();
+      return [
+        {
+          id: 'proj_init_1',
+          name: 'グランドメゾン西宮 大規模修繕工事',
+          type: '大規模修繕',
+          client: '管理組合様',
+          siteMemo: '作業時間 8:30〜17:00（日曜休工）',
+          archived: false,
+          updatedAt: now,
+          tasks: [
+            normalizeTask({
+              id: 'task_init_1',
+              title: '外壁タイル打診調査・浮き箇所マーキング確認',
+              assignee: 'HIRO',
+              dueDate: getOffsetDateYMD(0),
+              phase: '本体施工',
+              priority: 'urgent',
+              ball: '自社対応中',
+              safetyTags: ['高所・足場', '近隣配慮'],
+              pinned: true,
+              subtasks: [
+                { id: 's1', text: '南面バルコニー側 完了確認', done: true },
+                { id: 's2', text: '東面共用廊下 数量集計', done: false }
+              ],
+              memos: [{ id: 'm1', category: '指示事項', text: '施工前後の黒板写真を必ず撮影すること。', createdAt: '本日 08:30' }]
+            }),
+            normalizeTask({
+              id: 'task_init_2',
+              title: '屋上ウレタン防水 立上り材料検収・プライマー確認',
+              assignee: '田中職長',
+              dueDate: getOffsetDateYMD(1),
+              phase: '検査立会い',
+              priority: 'high',
+              ball: '職人・業者回答待ち',
+              ballUpdatedAt: now - 3 * 86400000,
+              safetyTags: ['雨天注意']
+            }),
+            normalizeTask({
+              id: 'task_init_3',
+              title: '週間工程会議資料の作成・掲示板更新',
+              assignee: 'HIRO',
+              dueDate: getOffsetDateYMD(2),
+              phase: '連絡調整',
+              priority: 'normal',
+              ball: '自社対応中',
+              recurrence: 'weekly'
+            })
+          ]
+        }
+      ];
+    }
+
+    function createDefaultTemplates() {
+      return [
+        {
+          id: 'tpl_prestart',
+          name: '【標準】着工前・近隣準備セット',
+          description: '着工前現況写真・施工計画書・近隣挨拶・仮設安全掲示の4項目',
+          items: [
+            { title: '現地調査・着工前現況写真の撮影', phase: '事前準備', priority: 'high', offsetDays: 0, memo: '周辺道路・既存傷を漏れなく記録撮影。' },
+            { title: '施工計画書・全体工程表の作成および提出', phase: '事前準備', priority: 'high', offsetDays: 2, memo: '承認受領後に現場掲示用を出力。' },
+            { title: '近隣挨拶回り・工事案内チラシ配布', phase: '連絡調整', priority: 'urgent', offsetDays: 3, memo: '着工日・作業時間帯・緊急連絡先を明記。' },
+            { title: '仮設資材搬入・安全掲示板および消火器設置', phase: '仮設', priority: 'normal', offsetDays: 5, memo: '労災関係成立票・施工体系図を掲示。' }
+          ]
+        },
+        {
+          id: 'tpl_handover',
+          name: '【標準】完了検査・引渡し前チェック',
+          description: '社内自主検査・竣工書類整理・是正完了・施主検査・引渡しの5項目',
+          items: [
+            { title: '社内自主検査の実施・是正箇所リスト作成', phase: '是正対応', priority: 'high', offsetDays: 0, memo: '是正箇所に付箋マーキング。' },
+            { title: '施工記録写真・品質管理書類の整理製本', phase: '完了書類', priority: 'normal', offsetDays: 2, memo: '工程別・部位別に整理。' },
+            { title: '是正手直し完了確認・最終美装クリーニング', phase: '是正対応', priority: 'urgent', offsetDays: 4, memo: '是正完了写真を撮影後に美装実施。' },
+            { title: '施主様・監理者 完了検査の立ち会い', phase: '検査立会い', priority: 'urgent', offsetDays: 5, memo: '指摘事項はその場で是正日程確定。' },
+            { title: '保証書・取扱説明書・竣工書類一式の引渡し', phase: '完了書類', priority: 'high', offsetDays: 7, memo: '受領書サインを回収。' }
+          ]
+        }
+      ];
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function getCurrentProject() {
+      return appState.projects.find(p => p.id === appState.selectedProjectId) || appState.projects[0] || null;
+    }
+
+    function evaluateDeadlineAlert(dueDateStr, completed) {
+      if (!dueDateStr || completed) return { level: 'none', badgeText: dueDateStr || '期限なし', diffDays: 9999 };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const [y, m, d] = dueDateStr.split('-').map(Number);
+      const due = new Date(y, m - 1, d); due.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
+      if (diffDays < 0) return { level: 'red', badgeText: `🚨 超過${Math.abs(diffDays)}日 (${dueDateStr})`, diffDays };
+      if (diffDays === 0) return { level: 'red', badgeText: `🚨 本日 (${dueDateStr})`, diffDays };
+      if (diffDays === 1) return { level: 'yellow', badgeText: `⚠️ 1日前 (${dueDateStr})`, diffDays };
+      if (diffDays === 2) return { level: 'green', badgeText: `🟢 2日前 (${dueDateStr})`, diffDays };
+      return { level: 'normal', badgeText: `📅 ${dueDateStr}`, diffDays };
+    }
+
+    function getBallStagnationDays(task) {
+      if (!task.ball || task.ball === '自社対応中' || task.completed) return 0;
+      const base = task.ballUpdatedAt || task.updatedAt || Date.now();
+      return Math.max(0, Math.floor((Date.now() - base) / 86400000));
+    }
+
+    function compressImageFile(file, maxSide = 1200, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else { w = Math.round((w * maxSide) / h); h = maxSide; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function captureUndo(label) {
+      undoSnapshot = { label, state: JSON.parse(JSON.stringify(appState)) };
+    }
+
+    async function executeUndo() {
+      if (!undoSnapshot) return;
+      appState = undoSnapshot.state;
+      undoSnapshot = null;
+      await saveAllToStorage();
+      renderAll();
+      showToast('直前の操作を取り消して元に戻しました。');
+    }
+
+    function showToast(msg, isError = false, withUndo = false) {
+      const stack = document.getElementById('toastStack');
+      const item = document.createElement('div');
+      item.className = `toast-item ${isError ? 'error' : ''}`;
+      item.innerHTML = `
+        <span>${escapeHtml(msg)}</span>
+        ${withUndo && undoSnapshot ? `<button type="button" class="btn-header btn-gold" style="min-height:34px; padding:4px 10px; font-size:0.76rem; flex-shrink:0;" onclick="executeUndo(); this.closest('.toast-item').remove();">↩ 元に戻す</button>` : ''}
+      `;
+      stack.appendChild(item);
+      setTimeout(() => { if (item.parentNode) item.remove(); }, withUndo ? 6000 : 3400);
+    }
+
+    /* =========================================================================
+       7. VOICE INPUT (WEB SPEECH API)
+       ========================================================================= */
+    let activeRec = null;
+    let activeMicId = null;
+
+    function toggleVoiceInput(targetId, btnId, afterCb = null) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('お使いのブラウザは音声入力に未対応です。', true);
+        return;
+      }
+      if (activeRec) {
+        activeRec.stop();
+        if (activeMicId === btnId) return;
+      }
+      const input = document.getElementById(targetId);
+      const btn = document.getElementById(btnId);
+      if (!input || !btn) return;
+
+      const rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.interimResults = false;
+      rec.onstart = () => {
+        activeRec = rec; activeMicId = btnId;
+        btn.classList.add('recording');
+        showToast('🎤 音声を聞き取っています...');
+      };
+      rec.onresult = (ev) => {
+        const text = ev.results[0][0].transcript;
+        if (text) {
+          input.value = input.value ? `${input.value} ${text}` : text;
+          if (typeof afterCb === 'function') afterCb();
+        }
+      };
+      rec.onerror = () => showToast('音声認識を完了できませんでした。マイク許可をご確認ください。', true);
+      rec.onend = () => {
+        btn.classList.remove('recording');
+        activeRec = null; activeMicId = null;
+      };
+      rec.start();
+    }
+
+    /* =========================================================================
+       8. PROJECT & TASK CRUD
+       ========================================================================= */
+    function toggleCreatePanel() {
+      createPanelOpen = !createPanelOpen;
+      document.getElementById('createTaskForm').classList.toggle('hidden', !createPanelOpen);
+      document.getElementById('createPanelToggleLabel').textContent = createPanelOpen ? '▼ 閉じる' : '▶ 開く';
+    }
+
+    function toggleShowArchived(checked) {
+      appState.showArchived = checked;
+      renderProjectSelector();
+    }
+
+    function selectProject(projId) {
+      appState.selectedProjectId = projId;
+      saveAllToStorage();
+      renderAll();
+    }
+
+    function openProjectModal(projId = null) {
+      const titleEl = document.getElementById('projectModalTitle');
+      const idEl = document.getElementById('editProjectId');
+      const nameEl = document.getElementById('projectNameInput');
+      const typeEl = document.getElementById('projectTypeInput');
+      const clientEl = document.getElementById('projectClientInput');
+      const memoEl = document.getElementById('projectSiteMemoInput');
+      const archBtn = document.getElementById('btnArchiveProject');
+
+      if (projId) {
+        const p = appState.projects.find(x => x.id === projId);
+        if (!p) return;
+        titleEl.textContent = '🏗 マイ工事情報の編集';
+        idEl.value = p.id; nameEl.value = p.name; typeEl.value = p.type || 'その他';
+        clientEl.value = p.client || ''; memoEl.value = p.siteMemo || '';
+        archBtn.classList.remove('hidden');
+        archBtn.textContent = p.archived ? '♻️ アーカイブ解除' : '📦 完了アーカイブ';
+      } else {
+        titleEl.textContent = '🏗 マイ工事の新規登録';
+        idEl.value = ''; nameEl.value = ''; typeEl.value = '大規模修繕';
+        clientEl.value = ''; memoEl.value = '';
+        archBtn.classList.add('hidden');
+      }
+      document.getElementById('projectModal').classList.remove('hidden');
+    }
+    function closeProjectModal() { document.getElementById('projectModal').classList.add('hidden'); }
+
+    async function handleSaveProject(e) {
+      e.preventDefault();
+      const id = document.getElementById('editProjectId').value;
+      const name = document.getElementById('projectNameInput').value.trim();
+      const type = document.getElementById('projectTypeInput').value;
+      const client = document.getElementById('projectClientInput').value.trim();
+      const siteMemo = document.getElementById('projectSiteMemoInput').value.trim();
+      if (!name) return;
+
+      const now = Date.now();
+      if (id) {
+        const p = appState.projects.find(x => x.id === id);
+        if (p) { p.name = name; p.type = type; p.client = client; p.siteMemo = siteMemo; p.updatedAt = now; }
+      } else {
+        const np = { id: 'proj_' + now, name, type, client, siteMemo, archived: false, tasks: [], updatedAt: now };
+        appState.projects.unshift(np);
+        appState.selectedProjectId = np.id;
+      }
+      await saveAllToStorage();
+      closeProjectModal();
+      renderAll();
+      showToast(`マイ工事「${name}」を保存しました。`);
+    }
+
+    async function toggleArchiveCurrentEditProject() {
+      const id = document.getElementById('editProjectId').value;
+      const p = appState.projects.find(x => x.id === id);
+      if (!p) return;
+      p.archived = !p.archived;
+      p.updatedAt = Date.now();
+      await saveAllToStorage();
+      closeProjectModal();
+      renderAll();
+      showToast(p.archived ? '完了アーカイブへ移動しました。' : 'アクティブ工事へ復元しました。');
+    }
+
+    function applyDatePreset(preset) {
+      const input = document.getElementById('newTaskDueDate');
+      if (preset === 'clear') input.value = '';
+      else if (preset === 'today') input.value = getOffsetDateYMD(0);
+      else if (preset === 'tomorrow') input.value = getOffsetDateYMD(1);
+      else if (preset === 'in2') input.value = getOffsetDateYMD(2);
+      else if (preset === 'in3') input.value = getOffsetDateYMD(3);
+      else if (preset === 'in7') input.value = getOffsetDateYMD(7);
+      else if (preset === 'monthEnd') {
+        const d = new Date();
+        const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        input.value = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+      }
+      highlightPresetChip(preset);
+    }
+
+    function highlightPresetChip(active = null) {
+      document.querySelectorAll('#duePresetChips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === active));
+    }
+
+    function renderSafetyPills(containerId, targetSet) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = SAFETY_TAGS.map(tag => `
+        <button type="button" class="chip-btn ${targetSet.has(tag) ? 'safety-active' : ''}" onclick="toggleSafetyTag('${containerId}', '${tag}')">${tag}</button>
+      `).join('');
+    }
+
+    function toggleSafetyTag(containerId, tag) {
+      const set = containerId === 'newTaskSafetyPills' ? selectedNewSafetyTags : selectedEditSafetyTags;
+      if (set.has(tag)) set.delete(tag); else set.add(tag);
+      renderSafetyPills(containerId, set);
+    }
+
+    async function handleNewTaskPhotoSelect(e) {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) pendingNewTaskPhotos.push(await compressImageFile(f));
+      document.getElementById('newTaskPhotoCountBadge').textContent = pendingNewTaskPhotos.length ? `📎 ${pendingNewTaskPhotos.length}枚選択中` : '';
+      e.target.value = '';
+    }
+
+    async function handleCreateTask(e) {
+      e.preventDefault();
+      const proj = getCurrentProject();
+      if (!proj) { showToast('先にマイ工事を作成してください。', true); return; }
+      const title = document.getElementById('newTaskTitle').value.trim();
+      if (!title) return;
+
+      captureUndo('タスク登録');
+      const now = Date.now();
+      const initMemo = document.getElementById('newTaskMemo').value.trim();
+      const task = normalizeTask({
+        id: 'task_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        dueDate: document.getElementById('newTaskDueDate').value || '',
+        assignee: document.getElementById('newTaskAssignee').value.trim() || '未設定',
+        phase: document.getElementById('newTaskPhase').value,
+        priority: document.getElementById('newTaskPriority').value,
+        ball: document.getElementById('newTaskBall').value,
+        ballUpdatedAt: now,
+        safetyTags: Array.from(selectedNewSafetyTags),
+        recurrence: document.getElementById('newTaskRecurrence').value,
+        pinned: document.getElementById('newTaskPinned').checked,
+        memos: initMemo ? [{ id: 'm_' + now, category: '現場状況', text: initMemo, createdAt: '登録時' }] : [],
+        photos: [...pendingNewTaskPhotos],
+        createdAt: now,
+        updatedAt: now
+      });
+
+      proj.tasks.unshift(task);
+      proj.updatedAt = now;
+      document.getElementById('newTaskTitle').value = '';
+      document.getElementById('newTaskMemo').value = '';
+      document.getElementById('newTaskPinned').checked = false;
+      selectedNewSafetyTags.clear();
+      renderSafetyPills('newTaskSafetyPills', selectedNewSafetyTags);
+      pendingNewTaskPhotos = [];
+      document.getElementById('newTaskPhotoCountBadge').textContent = '';
+
+      await saveAllToStorage();
+      renderAll();
+      showToast('タスクを登録しました。', false, true);
+    }
+
+    function computeNextRecurrenceDate(baseStr, rec) {
+      const d = baseStr ? new Date(baseStr + 'T00:00:00') : new Date();
+      if (rec === 'weekly') d.setDate(d.getDate() + 7);
+      else if (rec === 'biweekly') d.setDate(d.getDate() + 14);
+      else if (rec === 'monthly') d.setMonth(d.getMonth() + 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function toggleTaskComplete(taskId) {
+      const proj = getCurrentProject();
+      const task = proj?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      captureUndo('完了切替');
+      task.completed = !task.completed;
+      task.updatedAt = Date.now();
+      let extra = '';
+      if (task.completed && task.recurrence && task.recurrence !== 'none') {
+        const nextDue = computeNextRecurrenceDate(task.dueDate, task.recurrence);
+        const clone = normalizeTask({
+          ...JSON.parse(JSON.stringify(task)),
+          id: 'task_' + Date.now() + '_rec',
+          completed: false,
+          dueDate: nextDue,
+          subtasks: (task.subtasks || []).map(s => ({ ...s, done: false })),
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        proj.tasks.unshift(clone);
+        extra = `（次回 ${nextDue} 分を自動作成）`;
+      }
+      await saveAllToStorage();
+      renderAll();
+      showToast(task.completed ? `完了にしました${extra}` : '未完了に戻しました。', false, true);
+    }
+
+    async function toggleTaskPin(taskId) {
+      const proj = getCurrentProject();
+      const task = proj?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.pinned = !task.pinned;
+      task.updatedAt = Date.now();
+      await saveAllToStorage();
+      renderTaskLists();
+    }
+
+    async function quickRescheduleTask(taskId, addDays) {
+      const proj = getCurrentProject();
+      const task = proj?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      captureUndo('期限リスケ');
+      const d = task.dueDate ? new Date(task.dueDate + 'T00:00:00') : new Date();
+      d.setDate(d.getDate() + addDays);
+      task.dueDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      task.updatedAt = Date.now();
+      await saveAllToStorage();
+      renderAll();
+      showToast(`期限を +${addDays}日（${task.dueDate}）へ変更しました。`, false, true);
+    }
+
+    /* =========================================================================
+       9. WEATHER DELAY BULK SLIDE
+       ========================================================================= */
+    function openWeatherDelayModal() { document.getElementById('weatherDelayModal').classList.remove('hidden'); }
+    function closeWeatherDelayModal() { document.getElementById('weatherDelayModal').classList.add('hidden'); }
+
+    async function executeWeatherDelaySlide() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const scope = document.getElementById('weatherTargetScope').value;
+      const days = parseInt(document.getElementById('weatherSlideDays').value, 10);
+      if (isNaN(days) || days < 1) return;
+
+      captureUndo('天候順延');
+      let count = 0;
+      proj.tasks.forEach(t => {
+        if (t.completed || !t.dueDate) return;
+        if (scope === 'overdueOnly' && evaluateDeadlineAlert(t.dueDate, false).level !== 'red') return;
+        const d = new Date(t.dueDate + 'T00:00:00');
+        d.setDate(d.getDate() + days);
+        t.dueDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        t.updatedAt = Date.now();
+        count++;
+      });
+      if (count === 0) { showToast('対象となる期限付きタスクがありませんでした。', true); return; }
+      await saveAllToStorage();
+      closeWeatherDelayModal();
+      renderAll();
+      showToast(`☔ ${count}件のタスクを +${days}日 一括スライドしました。`, false, true);
+    }
+
+    /* =========================================================================
+       10. TASK DETAIL, SUBTASKS, MEMOS & RED-PEN PHOTO MARKUP
+       ========================================================================= */
+    function openTaskDetailModal(taskId) {
+      const proj = getCurrentProject();
+      const t = proj?.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      currentDetailTaskId = taskId;
+      document.getElementById('detailModalHeading').textContent = t.title;
+      document.getElementById('editTaskTitle').value = t.title;
+      document.getElementById('editTaskAssignee').value = t.assignee || '';
+      document.getElementById('editTaskDueDate').value = t.dueDate || '';
+      document.getElementById('editTaskPhase').value = t.phase || '未設定';
+      document.getElementById('editTaskPriority').value = t.priority || 'normal';
+      document.getElementById('editTaskBall').value = t.ball || '自社対応中';
+      document.getElementById('editTaskRecurrence').value = t.recurrence || 'none';
+      document.getElementById('editTaskPinned').checked = Boolean(t.pinned);
+      selectedEditSafetyTags = new Set(t.safetyTags || []);
+      renderSafetyPills('editTaskSafetyPills', selectedEditSafetyTags);
+      renderDetailSubtasks();
+      renderDetailMemos();
+      renderDetailPhotos();
+      document.getElementById('taskDetailModal').classList.remove('hidden');
+    }
+
+    function closeTaskDetailModal() {
+      currentDetailTaskId = null;
+      document.getElementById('taskDetailModal').classList.add('hidden');
+      renderAll();
+    }
+
+    async function saveTaskBasicEdits() {
+      const proj = getCurrentProject();
+      const t = proj?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      const newTitle = document.getElementById('editTaskTitle').value.trim();
+      if (!newTitle) return;
+      const newBall = document.getElementById('editTaskBall').value;
+      if (t.ball !== newBall) t.ballUpdatedAt = Date.now();
+
+      t.title = newTitle;
+      t.assignee = document.getElementById('editTaskAssignee').value.trim() || '未設定';
+      t.dueDate = document.getElementById('editTaskDueDate').value;
+      t.phase = document.getElementById('editTaskPhase').value;
+      t.priority = document.getElementById('editTaskPriority').value;
+      t.ball = newBall;
+      t.recurrence = document.getElementById('editTaskRecurrence').value;
+      t.pinned = document.getElementById('editTaskPinned').checked;
+      t.safetyTags = Array.from(selectedEditSafetyTags);
+      t.updatedAt = Date.now();
+      document.getElementById('detailModalHeading').textContent = t.title;
+      await saveAllToStorage();
+      renderAll();
+      showToast('基本情報を保存しました。');
+    }
+
+    function renderDetailSubtasks() {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      const list = t.subtasks || [];
+      document.getElementById('detailSubtaskCounter').textContent = `${list.filter(s => s.done).length}/${list.length} 完了`;
+      document.getElementById('detailSubtasksList').innerHTML = list.length === 0
+        ? '<div style="font-size:0.78rem; color:#64748b;">小項目はまだありません。</div>'
+        : list.map((s, idx) => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+            <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer; font-size:0.84rem; font-weight:700; ${s.done ? 'text-decoration:line-through; color:#64748b;' : ''}">
+              <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${idx})" style="width:18px; height:18px;" />
+              <span>${escapeHtml(s.text)}</span>
+            </label>
+            <button type="button" style="color:#b91c1c; font-weight:900; padding:2px 6px;" onclick="deleteSubtask(${idx})">×</button>
+          </div>
+        `).join('');
+    }
+
+    async function addSubtaskItem() {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      const inp = document.getElementById('newSubtaskInput');
+      if (!t || !inp.value.trim()) return;
+      t.subtasks.push({ id: 'sub_' + Date.now(), text: inp.value.trim(), done: false });
+      t.updatedAt = Date.now();
+      inp.value = '';
+      await saveAllToStorage();
+      renderDetailSubtasks();
+      renderTaskLists();
+    }
+
+    async function toggleSubtask(idx) {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t || !t.subtasks[idx]) return;
+      t.subtasks[idx].done = !t.subtasks[idx].done;
+      t.updatedAt = Date.now();
+      await saveAllToStorage();
+      renderDetailSubtasks();
+      renderTaskLists();
+    }
+
+    async function deleteSubtask(idx) {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      t.subtasks.splice(idx, 1);
+      t.updatedAt = Date.now();
+      await saveAllToStorage();
+      renderDetailSubtasks();
+      renderTaskLists();
+    }
+
+    function renderDetailMemos() {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      const memos = t.memos || [];
+      document.getElementById('detailMemosList').innerHTML = memos.length === 0
+        ? '<div style="font-size:0.78rem; color:#64748b;">備考メモはまだありません。</div>'
+        : memos.map((m, idx) => `
+          <div style="padding:8px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:0.83rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+              <span class="badge badge-phase">${escapeHtml(m.category || '現場状況')}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.72rem; color:#64748b;">${escapeHtml(m.createdAt || '')}</span>
+                <button type="button" style="color:#b91c1c; font-weight:900;" onclick="deleteRemarkMemo(${idx})">×</button>
+              </div>
+            </div>
+            <div style="font-weight:700; color:var(--navy-900); white-space:pre-wrap;">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+    }
+
+    async function addRemarkMemo() {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      const inp = document.getElementById('newMemoTextInput');
+      if (!t || !inp.value.trim()) return;
+      const now = new Date();
+      const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      t.memos.unshift({ id: 'm_' + Date.now(), category: document.getElementById('memoCategorySelect').value, text: inp.value.trim(), createdAt: stamp });
+      t.updatedAt = Date.now();
+      inp.value = '';
+      await saveAllToStorage();
+      renderDetailMemos();
+      renderTaskLists();
+    }
+
+    async function deleteRemarkMemo(idx) {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      t.memos.splice(idx, 1);
+      t.updatedAt = Date.now();
+      await saveAllToStorage();
+      renderDetailMemos();
+      renderTaskLists();
+    }
+
+    function renderDetailPhotos() {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      const photos = t.photos || [];
+      document.getElementById('detailPhotosGrid').innerHTML = photos.length === 0
+        ? '<div style="font-size:0.78rem; color:#64748b;">現場写真はまだありません。</div>'
+        : photos.map((src, idx) => `
+          <div class="photo-item">
+            <img src="${src}" alt="現場写真${idx + 1}" onclick="openPhotoMarkupModal(${idx})" />
+            <div class="photo-item-actions">
+              <button type="button" class="btn-mini" style="flex:1; background:var(--gold-500); color:var(--navy-950); border:none; min-height:30px; font-size:0.7rem;" onclick="openPhotoMarkupModal(${idx})">✏️ 赤ペン</button>
+              <button type="button" class="btn-mini" style="background:#7f1d1d; color:#fff; border:none; min-height:30px;" onclick="deleteDetailPhoto(${idx})">削除</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    async function handleDetailPhotoUpload(e) {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      const files = Array.from(e.target.files || []);
+      if (!t || !files.length) return;
+      for (const f of files) t.photos.push(await compressImageFile(f));
+      t.updatedAt = Date.now();
+      e.target.value = '';
+      await saveAllToStorage();
+      renderDetailPhotos();
+      renderTaskLists();
+      showToast(`${files.length}枚の写真を添付しました。`);
+    }
+
+    async function deleteDetailPhoto(idx) {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t) return;
+      t.photos.splice(idx, 1);
+      t.updatedAt = Date.now();
+      await saveAllToStorage();
+      renderDetailPhotos();
+      renderTaskLists();
+    }
+
+    async function deleteCurrentDetailTask() {
+      const proj = getCurrentProject();
+      if (!proj || !currentDetailTaskId) return;
+      captureUndo('タスク削除');
+      proj.tasks = proj.tasks.filter(t => t.id !== currentDetailTaskId);
+      await saveAllToStorage();
+      closeTaskDetailModal();
+      showToast('タスクを削除しました。', false, true);
+    }
+
+    // Photo Markup Canvas
+    function openPhotoMarkupModal(idx) {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t || !t.photos[idx]) return;
+      markupPhotoIndex = idx;
+      markupHistory = [];
+      setMarkupTool('penRed');
+      const canvas = document.getElementById('markupCanvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        markupBaseImg = img;
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        markupHistory.push(canvas.toDataURL('image/jpeg', 0.9));
+        document.getElementById('photoMarkupModal').classList.remove('hidden');
+      };
+      img.src = t.photos[idx];
+    }
+    function closePhotoMarkupModal() { document.getElementById('photoMarkupModal').classList.add('hidden'); }
+
+    function setMarkupTool(tool) {
+      markupTool = tool;
+      ['toolPenRed', 'toolCircleRed', 'toolArrowRed', 'toolPenYellow'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+      const map = { penRed: 'toolPenRed', circleRed: 'toolCircleRed', arrowRed: 'toolArrowRed', penYellow: 'toolPenYellow' };
+      document.getElementById(map[tool])?.classList.add('active');
+    }
+
+    function setupMarkupCanvasEvents() {
+      const canvas = document.getElementById('markupCanvas');
+      const ctx = canvas.getContext('2d');
+      const ptOf = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+      };
+      const start = (e) => {
+        e.preventDefault(); isDrawing = true;
+        const p = ptOf(e); drawStartX = p.x; drawStartY = p.y;
+        if (markupTool === 'penRed' || markupTool === 'penYellow') {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.lineWidth = Math.max(5, canvas.width * 0.008);
+          ctx.strokeStyle = markupTool === 'penRed' ? '#ef4444' : 'rgba(250,204,21,0.75)';
+        }
+      };
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = ptOf(e);
+        if (markupTool === 'penRed' || markupTool === 'penYellow') {
+          ctx.lineTo(p.x, p.y); ctx.stroke();
+        } else if (markupHistory.length) {
+          const snap = new Image();
+          snap.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(snap, 0, 0);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = Math.max(6, canvas.width * 0.009);
+            if (markupTool === 'circleRed') {
+              ctx.beginPath();
+              ctx.ellipse((p.x + drawStartX) / 2, (p.y + drawStartY) / 2, Math.abs(p.x - drawStartX) / 2, Math.abs(p.y - drawStartY) / 2, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (markupTool === 'arrowRed') {
+              const ang = Math.atan2(p.y - drawStartY, p.x - drawStartX);
+              const hl = ctx.lineWidth * 3.5;
+              ctx.beginPath(); ctx.moveTo(drawStartX, drawStartY); ctx.lineTo(p.x, p.y); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - hl * Math.cos(ang - Math.PI / 6), p.y - hl * Math.sin(ang - Math.PI / 6));
+              ctx.lineTo(p.x - hl * Math.cos(ang + Math.PI / 6), p.y - hl * Math.sin(ang + Math.PI / 6));
+              ctx.closePath(); ctx.fillStyle = '#ef4444'; ctx.fill();
+            }
+          };
+          snap.src = markupHistory[markupHistory.length - 1];
+        }
+      };
+      const end = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        markupHistory.push(canvas.toDataURL('image/jpeg', 0.88));
+      };
+      canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+    }
+
+    function undoMarkupStroke() {
+      if (markupHistory.length <= 1) return;
+      markupHistory.pop();
+      const c = document.getElementById('markupCanvas');
+      const img = new Image();
+      img.onload = () => { c.getContext('2d').clearRect(0, 0, c.width, c.height); c.getContext('2d').drawImage(img, 0, 0); };
+      img.src = markupHistory[markupHistory.length - 1];
+    }
+
+    function resetMarkupCanvas() {
+      if (!markupBaseImg) return;
+      const c = document.getElementById('markupCanvas');
+      c.getContext('2d').clearRect(0, 0, c.width, c.height);
+      c.getContext('2d').drawImage(markupBaseImg, 0, 0);
+      markupHistory = [c.toDataURL('image/jpeg', 0.88)];
+    }
+
+    async function saveMarkupPhoto() {
+      const t = getCurrentProject()?.tasks.find(x => x.id === currentDetailTaskId);
+      if (!t || markupPhotoIndex === null) return;
+      t.photos[markupPhotoIndex] = document.getElementById('markupCanvas').toDataURL('image/jpeg', 0.82);
+      t.updatedAt = Date.now();
+      await saveAllToStorage();
+      closePhotoMarkupModal();
+      renderDetailPhotos();
+      showToast('✏️ 赤ペン指示を保存しました。');
+    }
+
+    /* =========================================================================
+       11. BRIEFING ALERTS & LINE SHARE TEXT GENERATOR
+       ========================================================================= */
+    function openBriefingModal(tab = 'alerts') {
+      switchBriefingTab(tab);
+      document.getElementById('briefingModal').classList.remove('hidden');
+    }
+    function closeBriefingModal() { document.getElementById('briefingModal').classList.add('hidden'); }
+
+    function switchBriefingTab(tab) {
+      const isA = tab === 'alerts';
+      document.getElementById('tabBtnBriefingAlerts').classList.toggle('active', isA);
+      document.getElementById('tabBtnBriefingShare').classList.toggle('active', !isA);
+      document.getElementById('briefingAlertsPane').classList.toggle('hidden', !isA);
+      document.getElementById('briefingSharePane').classList.toggle('hidden', isA);
+      if (isA) renderBriefingAlerts(); else generateShareText();
+    }
+
+    function setAlertScope(scope) {
+      alertScope = scope;
+      document.getElementById('btnAlertScopeCurrent').classList.toggle('active', scope === 'current');
+      document.getElementById('btnAlertScopeAll').classList.toggle('active', scope === 'all');
+      renderBriefingAlerts();
+    }
+
+    function renderBriefingAlerts() {
+      const projs = alertScope === 'current' ? [getCurrentProject()].filter(Boolean) : appState.projects.filter(p => !p.archived);
+      const items = [];
+      projs.forEach(p => (p.tasks || []).forEach(t => {
+        if (t.completed) return;
+        const info = evaluateDeadlineAlert(t.dueDate, false);
+        if (['red', 'yellow', 'green'].includes(info.level)) items.push({ project: p, task: t, info });
+      }));
+      items.sort((a, b) => a.info.diffDays - b.info.diffDays);
+      document.getElementById('alertSummaryText').textContent = `要確認アラート: ${items.length}件`;
+      document.getElementById('briefingAlertsList').innerHTML = items.length === 0
+        ? '<div style="padding:18px; text-align:center; color:#64748b;">現在アラート対象のタスクはありません。</div>'
+        : items.map(it => {
+          const cls = it.info.level === 'red' ? 'badge-due-red' : it.info.level === 'yellow' ? 'badge-due-yellow' : 'badge-due-green';
+          return `
+            <div onclick="jumpToProjectTask('${it.project.id}', '${it.task.id}')" style="cursor:pointer; padding:10px 12px; border-radius:10px; border:1.5px solid #cbd5e1; background:#fff;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+                <span style="font-size:0.74rem; font-weight:900; color:var(--navy-800);">🏗 ${escapeHtml(it.project.name)}</span>
+                <span class="badge ${cls}">${escapeHtml(it.info.badgeText)}</span>
+              </div>
+              <div style="font-weight:900; font-size:0.9rem;">${escapeHtml(it.task.title)}</div>
+              <div style="font-size:0.75rem; color:#475569;">担当: ${escapeHtml(it.task.assignee)} ／ ${escapeHtml(it.task.ball)}</div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function jumpToProjectTask(projId, taskId) {
+      closeBriefingModal(); closeGlobalSearchModal();
+      appState.selectedProjectId = projId;
+      renderAll();
+      openTaskDetailModal(taskId);
+    }
+
+    function generateShareText() {
+      const scope = document.getElementById('shareScopeSelect').value;
+      const fmt = document.getElementById('shareFormatSelect').value;
+      const projs = scope === 'current' ? [getCurrentProject()].filter(Boolean) : appState.projects.filter(p => !p.archived);
+      const titles = {
+        morning: '【HIROタスク 朝礼・期限アラート報告】',
+        subcontractor: '【HIROタスク 協力会社様 作業指示・確認事項】',
+        client: '【工事進捗・確認事項のご報告】',
+        assignee: '【HIROタスク 担当者別タスク一覧】',
+        completed: '【HIROタスク 完了報告】'
+      };
+      const lines = [titles[fmt] || '【HIROタスク 共有】', `日付: ${getOffsetDateYMD(0)}`, ''];
+
+      projs.forEach(p => {
+        let tasks = p.tasks || [];
+        if (fmt === 'morning') tasks = tasks.filter(t => !t.completed && ['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, false).level));
+        else if (fmt === 'completed') tasks = tasks.filter(t => t.completed);
+        else tasks = tasks.filter(t => !t.completed);
+        if (!tasks.length) return;
+
+        lines.push(`■ ${p.name}`);
+        tasks.forEach(t => {
+          const due = t.dueDate ? `期限:${t.dueDate}` : '期限なし';
+          const safety = (t.safetyTags && t.safetyTags.length) ? ` [⚠️${t.safetyTags.join('/')}]` : '';
+          if (fmt === 'client') {
+            lines.push(`・[${t.phase}] ${t.title}（予定:${t.dueDate || '調整中'} / 状況:${t.ball}）`);
+          } else {
+            lines.push(`・[${t.phase}] ${t.title}（担当:${t.assignee} / ${due} / ${t.ball}）${safety}`);
+          }
+        });
+        lines.push('');
+      });
+
+      if (lines.length <= 3) lines.push('該当するタスクはありません。');
+      document.getElementById('shareGeneratedTextarea').value = lines.join('\n');
+    }
+
+    function copyShareText() {
+      const ta = document.getElementById('shareGeneratedTextarea');
+      ta.select();
+      document.execCommand('copy');
+      showToast('📋 共有テキストをコピーしました。');
+    }
+
+    async function webShareText() {
+      const text = document.getElementById('shareGeneratedTextarea').value;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'HIROタスク 共有', text }); return; } catch (e) {}
+      }
+      copyShareText();
+    }
+
+    /* =========================================================================
+       12. TEMPLATES, GLOBAL SEARCH, BACKUP & A4 PDF
+       ========================================================================= */
+    function openTemplateModal(tab = 'apply') {
+      if (!selectedTplId && appTemplates.length) selectedTplId = appTemplates[0].id;
+      const bi = document.getElementById('tplBaseDateInput');
+      if (!bi.value) bi.value = getOffsetDateYMD(0);
+      selectTemplateCard(selectedTplId);
+      switchTemplateTab(tab);
+      document.getElementById('templateModal').classList.remove('hidden');
+    }
+    function closeTemplateModal() { document.getElementById('templateModal').classList.add('hidden'); }
+
+    function switchTemplateTab(tab) {
+      const isA = tab === 'apply';
+      document.getElementById('tplTabBtnApply').classList.toggle('active', isA);
+      document.getElementById('tplTabBtnManage').classList.toggle('active', !isA);
+      document.getElementById('tplApplyPane').classList.toggle('hidden', !isA);
+      document.getElementById('tplManagePane').classList.toggle('hidden', isA);
+      document.getElementById('tplFooterApply').classList.toggle('hidden', !isA);
+      document.getElementById('tplFooterManage').classList.toggle('hidden', isA);
+      if (isA) renderTemplateApplyPane(); else renderTemplateManagePane();
+    }
+
+    function selectTemplateCard(id) {
+      selectedTplId = id;
+      const tpl = appTemplates.find(t => t.id === id);
+      checkedTplIndices = new Set();
+      if (tpl) (tpl.items || []).forEach((_, i) => checkedTplIndices.add(i));
+      renderTemplateApplyPane();
+    }
+
+    function setTplBaseDate(offset) {
+      const inp = document.getElementById('tplBaseDateInput');
+      if (offset === 'nextMon') {
+        const d = new Date();
+        inp.value = getOffsetDateYMD(d.getDay() === 0 ? 1 : (8 - d.getDay()));
+      } else inp.value = getOffsetDateYMD(offset);
+      renderTemplatePreview();
+    }
+
+    function renderTemplateApplyPane() {
+      document.getElementById('tplCardsGrid').innerHTML = appTemplates.map(tpl => `
+        <button type="button" onclick="selectTemplateCard('${tpl.id}')" style="text-align:left; padding:10px; border-radius:10px; border:2px solid ${tpl.id === selectedTplId ? 'var(--gold-500)' : '#cbd5e1'}; background:${tpl.id === selectedTplId ? 'var(--gold-100)' : '#f8fafc'};">
+          <div style="font-weight:900; font-size:0.85rem; color:var(--navy-900);">${escapeHtml(tpl.name)}</div>
+          <div style="font-size:0.72rem; color:#475569; margin-top:2px;">${escapeHtml(tpl.description || '')}（${(tpl.items || []).length}件）</div>
+        </button>
+      `).join('');
+      renderTemplatePreview();
+    }
+
+    function toggleAllTplChecks(checked) {
+      const tpl = appTemplates.find(t => t.id === selectedTplId);
+      checkedTplIndices = new Set();
+      if (checked && tpl) tpl.items.forEach((_, i) => checkedTplIndices.add(i));
+      renderTemplatePreview();
+    }
+
+    function renderTemplatePreview() {
+      const tpl = appTemplates.find(t => t.id === selectedTplId);
+      const base = document.getElementById('tplBaseDateInput').value;
+      if (!tpl) return;
+      document.getElementById('tplPreviewCountLabel').textContent = `追加項目プレビュー（${checkedTplIndices.size}/${tpl.items.length}件）`;
+      document.getElementById('tplPreviewItemsList').innerHTML = tpl.items.map((it, idx) => {
+        let due = '期限なし';
+        if (base && it.offsetDays !== '' && it.offsetDays !== undefined) {
+          const d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + Number(it.offsetDays));
+          due = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        return `
+          <label style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer;">
+            <input type="checkbox" ${checkedTplIndices.has(idx) ? 'checked' : ''} onchange="if(this.checked) checkedTplIndices.add(${idx}); else checkedTplIndices.delete(${idx}); renderTemplatePreview();" style="width:18px; height:18px; margin-top:2px;" />
+            <div>
+              <div style="font-size:0.72rem; font-weight:800; color:var(--navy-700);">[${escapeHtml(it.phase)}] 期限: ${due}</div>
+              <div style="font-weight:900; font-size:0.85rem;">${escapeHtml(it.title)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    async function executeApplyTemplate() {
+      const proj = getCurrentProject();
+      const tpl = appTemplates.find(t => t.id === selectedTplId);
+      if (!proj || !tpl) return;
+      const items = tpl.items.filter((_, i) => checkedTplIndices.has(i));
+      if (!items.length) { showToast('追加する項目を選択してください。', true); return; }
+
+      captureUndo('テンプレート一括追加');
+      const base = document.getElementById('tplBaseDateInput').value;
+      const assignee = document.getElementById('tplAssigneeInput').value.trim() || '未設定';
+      const now = Date.now();
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        let dueDate = '';
+        if (base && it.offsetDays !== '' && it.offsetDays !== undefined) {
+          const d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + Number(it.offsetDays));
+          dueDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        proj.tasks.unshift(normalizeTask({
+          id: `task_${now}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+          title: it.title, assignee, dueDate, phase: it.phase || '未設定', priority: it.priority || 'normal',
+          memos: it.memo ? [{ id: 'm_' + now + i, category: '指示事項', text: it.memo, createdAt: 'テンプレート' }] : []
+        }));
+      }
+      await saveAllToStorage();
+      closeTemplateModal();
+      renderAll();
+      showToast(`📋 ${items.length}件のタスクを一括追加しました。`, false, true);
+    }
+
+    function renderTemplateManagePane() {
+      document.getElementById('tplManageChips').innerHTML = appTemplates.map(t => `<button type="button" class="chip-btn" onclick="loadTemplateEditor('${t.id}')">${escapeHtml(t.name)}</button>`).join('');
+      if (!document.getElementById('editingTplId').value && !tplEditorItems.length) startNewTemplateEditor();
+    }
+    function startNewTemplateEditor() {
+      document.getElementById('editingTplId').value = '';
+      document.getElementById('editingTplName').value = '';
+      document.getElementById('editingTplDesc').value = '';
+      tplEditorItems = [{ title: '', phase: '事前準備', priority: 'normal', offsetDays: 0, memo: '' }];
+      renderTplEditorRows();
+    }
+    function loadTemplateEditor(id) {
+      const tpl = appTemplates.find(t => t.id === id);
+      if (!tpl) return;
+      document.getElementById('editingTplId').value = tpl.id;
+      document.getElementById('editingTplName').value = tpl.name;
+      document.getElementById('editingTplDesc').value = tpl.description || '';
+      tplEditorItems = JSON.parse(JSON.stringify(tpl.items || []));
+      renderTplEditorRows();
+    }
+    function importCurrentProjectToTemplate() {
+      const p = getCurrentProject();
+      if (!p || !p.tasks.length) { showToast('現在の工事にタスクがありません。', true); return; }
+      document.getElementById('editingTplId').value = '';
+      document.getElementById('editingTplName').value = `${p.name} テンプレート`;
+      document.getElementById('editingTplDesc').value = '現場タスクから取り込み';
+      tplEditorItems = p.tasks.map((t, i) => ({ title: t.title, phase: t.phase, priority: t.priority, offsetDays: i * 2, memo: t.memos[0]?.text || '' }));
+      renderTplEditorRows();
+    }
+    function syncTplEditorRows() {
+      document.querySelectorAll('#tplEditorRowsContainer .tpl-row').forEach((r, i) => {
+        if (!tplEditorItems[i]) return;
+        tplEditorItems[i].title = r.querySelector('.rt').value;
+        tplEditorItems[i].phase = r.querySelector('.rp').value;
+        tplEditorItems[i].offsetDays = r.querySelector('.ro').value;
+      });
+    }
+    function addTplEditorRow() { syncTplEditorRows(); tplEditorItems.push({ title: '', phase: '本体施工', priority: 'normal', offsetDays: 0, memo: '' }); renderTplEditorRows(); }
+    function removeTplEditorRow(i) { syncTplEditorRows(); tplEditorItems.splice(i, 1); renderTplEditorRows(); }
+    function renderTplEditorRows() {
+      document.getElementById('tplEditorRowsContainer').innerHTML = tplEditorItems.map((it, i) => `
+        <div class="tpl-row" style="padding:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" class="input-field rt" style="min-height:36px;" value="${escapeHtml(it.title)}" placeholder="作業内容" />
+            <button type="button" class="chip-btn danger" onclick="removeTplEditorRow(${i})">削除</button>
+          </div>
+          <div class="form-grid-2">
+            <select class="select-field rp" style="min-height:36px;">${PHASES.map(p => `<option value="${p}" ${it.phase === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+            <input type="number" class="input-field ro" style="min-height:36px;" value="${it.offsetDays ?? 0}" placeholder="基準日+日数" />
+          </div>
+        </div>
+      `).join('');
+    }
+    async function saveEditingTemplate() {
+      syncTplEditorRows();
+      const id = document.getElementById('editingTplId').value;
+      const name = document.getElementById('editingTplName').value.trim();
+      const desc = document.getElementById('editingTplDesc').value.trim();
+      const valid = tplEditorItems.filter(x => x.title.trim());
+      if (!name || !valid.length) { showToast('テンプレート名と項目を入力してください。', true); return; }
+      if (id) {
+        const ex = appTemplates.find(t => t.id === id);
+        if (ex) { ex.name = name; ex.description = desc; ex.items = valid; selectedTplId = ex.id; }
+      } else {
+        const nt = { id: 'tpl_' + Date.now(), name, description: desc, items: valid };
+        appTemplates.unshift(nt); selectedTplId = nt.id;
+      }
+      await saveAllToStorage();
+      selectTemplateCard(selectedTplId);
+      switchTemplateTab('apply');
+      showToast('テンプレートを保存しました。');
+    }
+    async function deleteEditingTemplate() {
+      const id = document.getElementById('editingTplId').value;
+      if (!id) return;
+      appTemplates = appTemplates.filter(t => t.id !== id);
+      if (!appTemplates.length) appTemplates = createDefaultTemplates();
+      selectedTplId = appTemplates[0].id;
+      await saveAllToStorage();
+      startNewTemplateEditor();
+      renderTemplateManagePane();
+      showToast('テンプレートを削除しました。');
+    }
+
+    // Global Search
+    function openGlobalSearchModal() {
+      document.getElementById('globalSearchModal').classList.remove('hidden');
+      runGlobalSearch();
+      setTimeout(() => document.getElementById('globalSearchInput').focus(), 60);
+    }
+    function closeGlobalSearchModal() { document.getElementById('globalSearchModal').classList.add('hidden'); }
+    function runGlobalSearch() {
+      const kw = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const hits = [];
+      appState.projects.forEach(p => (p.tasks || []).forEach(t => {
+        const blob = [p.name, t.title, t.assignee, t.phase, t.ball, ...(t.memos || []).map(m => m.text), ...(t.subtasks || []).map(s => s.text)].join(' ').toLowerCase();
+        if (!kw || blob.includes(kw)) hits.push({ p, t });
+      }));
+      document.getElementById('globalSearchResults').innerHTML = !hits.length
+        ? '<div style="padding:18px; text-align:center; color:#64748b;">一致するタスクがありません。</div>'
+        : hits.slice(0, 60).map(h => `
+          <div onclick="jumpToProjectTask('${h.p.id}', '${h.t.id}')" style="cursor:pointer; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; background:${h.t.completed ? '#f8fafc' : '#fff'};">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:var(--navy-800);">
+              <span>🏗 ${escapeHtml(h.p.name)}</span>
+              <span>${h.t.completed ? '✅ 完了' : (h.t.dueDate || '期限なし')}</span>
+            </div>
+            <div style="font-weight:900; font-size:0.9rem; margin-top:2px;">${escapeHtml(h.t.title)}</div>
+          </div>
+        `).join('');
+    }
+
+    // Backup & Restore Modal
+    function openBackupModal() { updateStorageIndicator(); document.getElementById('backupModal').classList.remove('hidden'); }
+    function closeBackupModal() { document.getElementById('backupModal').classList.add('hidden'); }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify({ app: 'HIROtasuku', exportedAt: new Date().toISOString(), projects: appState.projects, templates: appTemplates, users: appUsers }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `HIRO_TASUKU_BACKUP_${getOffsetDateYMD(0).replace(/-/g, '')}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      showToast('⬇ バックアップJSONを保存しました。');
+    }
+
+    function executeRestoreJSON(mode) {
+      const f = document.getElementById('restoreFileInput').files?.[0];
+      if (!f) { showToast('JSONファイルを選択してください。', true); return; }
+      const r = new FileReader();
+      r.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.projects)) throw new Error();
+          captureUndo('バックアップ復元');
+          if (mode === 'overwrite') {
+            appState.projects = parsed.projects;
+            appState.selectedProjectId = parsed.projects[0]?.id || null;
+            if (Array.isArray(parsed.templates) && parsed.templates.length) appTemplates = parsed.templates;
+            if (Array.isArray(parsed.users) && parsed.users.length) appUsers = parsed.users;
+          } else {
+            parsed.projects.forEach(inP => {
+              const ex = appState.projects.find(p => p.id === inP.id);
+              if (!ex) appState.projects.push(inP);
+              else (inP.tasks || []).forEach(inT => {
+                const et = ex.tasks.find(t => t.id === inT.id);
+                if (!et) ex.tasks.push(normalizeTask(inT));
+                else if ((inT.updatedAt || 0) > (et.updatedAt || 0)) Object.assign(et, normalizeTask(inT));
+              });
+            });
+          }
+          await saveAllToStorage();
+          closeBackupModal();
+          renderAll();
+          showToast('バックアップを復元しました。', false, true);
+        } catch (err) { showToast('JSONファイルの形式が正しくありません。', true); }
+      };
+      r.readAsText(f);
+    }
+
+    // Offline A4 PDF Print Report
+    function exportProjectPDF() {
+      const p = getCurrentProject();
+      if (!p) return;
+      const tasks = p.tasks || [];
+      const active = tasks.filter(t => !t.completed);
+      const completed = tasks.filter(t => t.completed);
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="print-header">
+          <div>
+            <div style="font-size:9pt; font-weight:bold; color:#B8860B;">HIROタスク 施工管理報告書</div>
+            <h1 style="font-size:16pt; font-weight:900; color:#0B192E;">${escapeHtml(p.name)}</h1>
+            <div style="font-size:9pt; color:#334155;">区分: ${escapeHtml(p.type || '-')} ／ 発注者: ${escapeHtml(p.client || '-')}</div>
+          </div>
+          <div style="text-align:right; font-size:9pt;">
+            <div>出力日: <strong>${getOffsetDateYMD(0)}</strong></div>
+            <div>進行中: <strong>${active.length}件</strong> ／ 完了済: <strong>${completed.length}件</strong></div>
+          </div>
+        </div>
+        ${p.siteMemo ? `<div style="padding:6px 10px; border:1px solid #0B192E; font-size:9pt; margin-bottom:8px;"><strong>現場メモ:</strong> ${escapeHtml(p.siteMemo)}</div>` : ''}
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:14%;">期限・状況</th>
+              <th style="width:14%;">工程・優先</th>
+              <th style="width:34%;">タスク・小項目・安全条件</th>
+              <th style="width:14%;">担当・ボール</th>
+              <th style="width:24%;">備考・現場写真</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tasks.map(t => {
+              const al = evaluateDeadlineAlert(t.dueDate, t.completed);
+              const stag = getBallStagnationDays(t);
+              const subs = (t.subtasks || []).map(s => `<div>${s.done ? '☑' : '☐'} ${escapeHtml(s.text)}</div>`).join('');
+              const saf = (t.safetyTags || []).length ? `<div style="color:#b91c1c; font-weight:bold;">⚠️ ${escapeHtml(t.safetyTags.join(' / '))}</div>` : '';
+              const memos = (t.memos || []).map(m => `<div>・[${escapeHtml(m.category)}] ${escapeHtml(m.text)}</div>`).join('');
+              const photos = (t.photos || []).map(src => `<img src="${src}" class="print-photo-thumb" />`).join('');
+              return `
+                <tr style="${t.completed ? 'opacity:0.6;' : ''}">
+                  <td><strong>${t.completed ? '✅ 完了済' : escapeHtml(al.badgeText)}</strong></td>
+                  <td>${escapeHtml(t.phase)}<br/>${PRIORITY_LABELS[t.priority || 'normal']}</td>
+                  <td><strong>${t.pinned ? '📌 ' : ''}${escapeHtml(t.title)}</strong>${saf}${subs}</td>
+                  <td>${escapeHtml(t.assignee)}<br/>${escapeHtml(t.ball)}${stag > 0 ? `<br/>(待ち${stag}日)` : ''}</td>
+                  <td>${memos}<div>${photos}</div></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      setTimeout(() => window.print(), 120);
+    }
+
+    /* =========================================================================
+       13. RENDER PIPELINE
+       ========================================================================= */
+    function initStaticDropdowns() {
+      const pOpts = PHASES.map(p => `<option value="${p}">${p}</option>`).join('');
+      document.getElementById('newTaskPhase').innerHTML = pOpts;
+      document.getElementById('editTaskPhase').innerHTML = pOpts;
+      document.getElementById('filterPhaseSelect').innerHTML = '<option value="all">工程: すべて</option>' + pOpts;
+
+      const bOpts = BALL_STATUSES.map(b => `<option value="${b}">${b}</option>`).join('');
+      document.getElementById('newTaskBall').innerHTML = bOpts;
+      document.getElementById('editTaskBall').innerHTML = bOpts;
+      document.getElementById('filterBallSelect').innerHTML = '<option value="all">ボール: すべて</option>' + bOpts;
+
+      renderSafetyPills('newTaskSafetyPills', selectedNewSafetyTags);
+    }
+
+    function toggleOutdoorSimpleMode() {
+      appState.outdoorSimple = !appState.outdoorSimple;
+      document.body.classList.toggle('outdoor-simple', appState.outdoorSimple);
+      document.getElementById('btnOutdoorMode').classList.toggle('gold', appState.outdoorSimple);
+      saveAllToStorage();
+    }
+
+    function changeSortFilter() {
+      appState.sortBy = document.getElementById('sortSelect').value;
+      appState.filterMode = document.getElementById('filterModeSelect').value;
+      appState.filterPhase = document.getElementById('filterPhaseSelect').value;
+      appState.filterBall = document.getElementById('filterBallSelect').value;
+      appState.filterAssignee = document.getElementById('filterAssigneeSelect').value;
+      renderTaskLists();
+    }
+
+    function toggleCompletedAccordion() {
+      appState.showCompleted = !appState.showCompleted;
+      document.getElementById('completedTasksContainer').classList.toggle('hidden', !appState.showCompleted);
+      document.getElementById('completedAccordionArrow').textContent = appState.showCompleted ? '▼' : '▶';
+    }
+
+    function renderProjectSelector() {
+      const visible = appState.projects.filter(p => appState.showArchived || !p.archived);
+      document.getElementById('projectChipsContainer').innerHTML = !visible.length
+        ? '<div style="color:#cbd5e1; font-size:0.84rem;">マイ工事を作成してください。</div>'
+        : visible.map(p => `
+          <button type="button" class="project-chip ${p.id === appState.selectedProjectId ? 'active' : ''}" onclick="selectProject('${p.id}')">
+            <span>${p.archived ? '📦' : '🏗'} ${escapeHtml(p.name)}</span>
+            <span class="proj-badge">残 ${(p.tasks || []).filter(t => !t.completed).length}</span>
+          </button>
+        `).join('');
+
+      const cur = getCurrentProject();
+      document.getElementById('selectedProjectHeader').innerHTML = !cur ? '' : `
+        <div>
+          <div style="font-size:0.74rem; color:var(--gold-400); font-weight:800;">${escapeHtml(cur.type || '工事')} ${cur.client ? `／ ${escapeHtml(cur.client)}` : ''}</div>
+          <div style="font-size:1.05rem; font-weight:900;">${escapeHtml(cur.name)}</div>
+          ${cur.siteMemo ? `<div style="font-size:0.78rem; color:#e2e8f0; margin-top:2px;">📌 ${escapeHtml(cur.siteMemo)}</div>` : ''}
+        </div>
+        <button type="button" class="btn-header btn-navy-ghost" style="min-height:38px;" onclick="openProjectModal('${cur.id}')">⚙ 工事編集</button>
+      `;
+    }
+
+    function renderKPIs() {
+      const proj = getCurrentProject();
+      const tasks = proj?.tasks || [];
+      const active = tasks.filter(t => !t.completed);
+      const completed = tasks.filter(t => t.completed);
+      let curAlerts = 0, waitCount = 0;
+      active.forEach(t => {
+        if (['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, false).level)) curAlerts++;
+        if (t.ball && t.ball !== '自社対応中') waitCount++;
+      });
+
+      let globalAlerts = 0;
+      appState.projects.filter(p => !p.archived).forEach(p => (p.tasks || []).forEach(t => {
+        if (!t.completed && ['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, false).level)) globalAlerts++;
+      }));
+      document.getElementById('headerAlertCount').textContent = globalAlerts;
+
+      document.getElementById('kpiStrip').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">進行中タスク</span><span class="kpi-val">${active.length}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card" style="border-color:${curAlerts ? '#ef4444' : '#e2e8f0'};"><span class="kpi-label">期限アラート</span><span class="kpi-val" style="color:${curAlerts ? '#dc2626' : 'var(--navy-900)'};">${curAlerts}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card"><span class="kpi-label">相手待ちボール</span><span class="kpi-val" style="color:#b45309;">${waitCount}<small style="font-size:0.78rem;"> 件</small></span></div>
+        <div class="kpi-card"><span class="kpi-label">完了済み</span><span class="kpi-val" style="color:#059669;">${completed.length}<small style="font-size:0.78rem;"> 件</small></span></div>
+      `;
+
+      const assignees = new Set();
+      tasks.forEach(t => { if (t.assignee && t.assignee !== '未設定') assignees.add(t.assignee); });
+      const quick = assignees.size ? Array.from(assignees).slice(0, 6) : ['HIRO', '職長', '設備班'];
+      document.getElementById('assigneeQuickChips').innerHTML = quick.map(a => `<button type="button" class="chip-btn" style="min-height:32px;" onclick="document.getElementById('newTaskAssignee').value='${escapeHtml(a)}'">${escapeHtml(a)}</button>`).join('');
+
+      const sel = document.getElementById('filterAssigneeSelect');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="all">担当者: すべて</option>' + Array.from(assignees).map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (Array.from(assignees).includes(prev)) sel.value = prev;
+    }
+
+    function renderTaskLists() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const kw = document.getElementById('taskKeywordFilter').value.trim().toLowerCase();
+      const filtered = (proj.tasks || []).filter(t => {
+        if (appState.filterPhase !== 'all' && t.phase !== appState.filterPhase) return false;
+        if (appState.filterBall !== 'all' && t.ball !== appState.filterBall) return false;
+        if (appState.filterAssignee !== 'all' && t.assignee !== appState.filterAssignee) return false;
+        if (appState.filterMode === 'alerts' && !['red', 'yellow', 'green'].includes(evaluateDeadlineAlert(t.dueDate, t.completed).level)) return false;
+        if (appState.filterMode === 'urgentHigh' && t.priority !== 'urgent' && t.priority !== 'high') return false;
+        if (appState.filterMode === 'safety' && !(t.safetyTags && t.safetyTags.length)) return false;
+        if (appState.filterMode === 'waitingBall' && (!t.ball || t.ball === '自社対応中')) return false;
+        if (kw) {
+          const blob = [t.title, t.assignee, t.phase, t.ball, ...(t.memos || []).map(m => m.text)].join(' ').toLowerCase();
+          if (!blob.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const sortFn = (list) => [...list].sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        if (appState.sortBy === 'dueDate') {
+          const da = a.dueDate || '9999-12-31', db = b.dueDate || '9999-12-31';
+          if (da !== db) return da.localeCompare(db);
+        } else if (appState.sortBy === 'priority') {
+          const diff = (PRIORITY_WEIGHT[b.priority] || 2) - (PRIORITY_WEIGHT[a.priority] || 2);
+          if (diff) return diff;
+        } else if (appState.sortBy === 'phase') {
+          const diff = PHASES.indexOf(a.phase) - PHASES.indexOf(b.phase);
+          if (diff) return diff;
+        } else if (appState.sortBy === 'assignee') {
+          const cmp = (a.assignee || '').localeCompare(b.assignee || '', 'ja');
+          if (cmp) return cmp;
+        } else if (appState.sortBy === 'createdAt') {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      const active = sortFn(filtered.filter(t => !t.completed));
+      const completed = sortFn(filtered.filter(t => t.completed));
+
+      document.getElementById('activeTaskListHeading').textContent = `進行中タスク一覧（${active.length}件）`;
+      document.getElementById('completedSectionTitle').textContent = `✅ 完了済みタスク（${completed.length}件）`;
+
+      document.getElementById('activeTasksContainer').innerHTML = !active.length
+        ? '<div style="padding:20px; text-align:center; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px; color:#64748b; font-weight:800;">進行中のタスクはありません。</div>'
+        : active.map(renderTaskCardHTML).join('');
+      document.getElementById('completedTasksContainer').innerHTML = completed.map(renderTaskCardHTML).join('');
+    }
+
+    function renderTaskCardHTML(t) {
+      const al = evaluateDeadlineAlert(t.dueDate, t.completed);
+      const cardCls = t.completed ? 'completed-card' : al.level === 'red' ? 'alert-red' : al.level === 'yellow' ? 'alert-yellow' : al.level === 'green' ? 'alert-green' : '';
+      const dueCls = al.level === 'red' ? 'badge-due-red' : al.level === 'yellow' ? 'badge-due-yellow' : al.level === 'green' ? 'badge-due-green' : 'badge-due-normal';
+      const ballCls = (!t.ball || t.ball === '自社対応中') ? 'badge-ball-self' : 'badge-ball-wait';
+      const stag = getBallStagnationDays(t);
+      const subs = t.subtasks || [];
+      const subDone = subs.filter(s => s.done).length;
+      const subPct = subs.length ? Math.round((subDone / subs.length) * 100) : 0;
+
+      return `
+        <article class="task-card ${cardCls} ${t.pinned && !t.completed ? 'pinned-card' : ''}">
+          <div class="task-top-row">
+            <input type="checkbox" class="task-checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" />
+            <div class="task-body">
+              <div class="badge-strip">
+                ${t.pinned ? '<span class="badge badge-pin">📌 ピン留め</span>' : ''}
+                <span class="badge ${dueCls}">${escapeHtml(al.badgeText)}</span>
+                <span class="badge badge-prio-${t.priority || 'normal'}">${PRIORITY_LABELS[t.priority || 'normal']}</span>
+                <span class="badge badge-phase secondary-meta">${escapeHtml(t.phase || '未設定')}</span>
+                <span class="badge ${ballCls}">${escapeHtml(t.ball || '自社対応中')}${stag > 0 ? ` (待ち${stag}日経過)` : ''}</span>
+                ${t.recurrence && t.recurrence !== 'none' ? `<span class="badge badge-recur secondary-meta">🔁 ${RECURRENCE_LABELS[t.recurrence]}</span>` : ''}
+                ${(t.safetyTags || []).map(tag => `<span class="badge badge-safety">⚠️ ${escapeHtml(tag)}</span>`).join('')}
+              </div>
+
+              <div class="task-title-text">${escapeHtml(t.title)}</div>
+
+              <div class="task-meta-row">
+                <span>👷 担当: <strong>${escapeHtml(t.assignee || '未設定')}</strong></span>
+                ${t.memos?.length ? `<span class="secondary-meta" style="color:var(--navy-800);">📝 ${escapeHtml(t.memos[0].text.slice(0, 34))}${t.memos[0].text.length > 34 ? '...' : ''}</span>` : ''}
+              </div>
+
+              ${subs.length ? `
+                <div class="subtask-bar-wrap secondary-meta">
+                  <div class="subtask-track"><div class="subtask-fill" style="width:${subPct}%;"></div></div>
+                  <span style="font-size:0.73rem; font-weight:900; color:var(--navy-800);">小項目 ${subDone}/${subs.length}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="task-actions-row">
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <button type="button" class="btn-mini secondary-meta" onclick="toggleTaskPin('${t.id}')">${t.pinned ? '📌解除' : '📌固定'}</button>
+              <button type="button" class="btn-mini" onclick="quickRescheduleTask('${t.id}', 1)">+1日</button>
+              <button type="button" class="btn-mini" onclick="quickRescheduleTask('${t.id}', 3)">+3日</button>
+              <button type="button" class="btn-mini secondary-meta" onclick="quickRescheduleTask('${t.id}', 7)">+1週</button>
+            </div>
+            <button type="button" class="btn-mini remarks-btn" onclick="openTaskDetailModal('${t.id}')">
+              📝 備考・詳細 ${(t.memos.length + t.photos.length + subs.length) > 0 ? `(${t.memos.length}/${t.photos.length}/${subs.length})` : ''}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      document.body.classList.toggle('outdoor-simple', Boolean(appState.outdoorSimple));
+      document.getElementById('btnOutdoorMode')?.classList.toggle('gold', Boolean(appState.outdoorSimple));
+      renderProjectSelector();
+      renderKPIs();
+      renderTaskLists();
+    }
+
+    /* =========================================================================
+       14. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      initBrandingPWAAndOffline();
+      initStaticDropdowns();
+      setupMarkupCanvasEvents();
+      await loadAllFromStorage();
+      document.getElementById('sortSelect').value = appState.sortBy || 'dueDate';
+      renderAuthGate();
+    });
+  </script>
+</body>
+</html>
