@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HIROタスク" />
   <meta name="application-name" content="HIROタスク" />
-  <meta name="theme-color" content="#0B1628" />
+  <meta name="theme-color" content="#0B1426" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link id="dynamicFavicon" rel="icon" type="image/png" href="icon.png" />
   <link id="dynamicManifest" rel="manifest" />
@@ -21,27 +21,27 @@
        ========================================================================= */
     :root {
       --navy-950: #060D1A;
-      --navy-900: #0B1628;
-      --navy-800: #12223C;
-      --navy-700: #192D4E;
+      --navy-900: #0B1426;
+      --navy-800: #12203A;
+      --navy-700: #1A2D4F;
       --navy-600: #243C66;
       --gold-600: #B59124;
       --gold-500: #D4AF37;
-      --gold-400: #F3D36B;
+      --gold-400: #F3D57A;
       --gold-100: rgba(212, 175, 55, 0.15);
       --white: #FFFFFF;
       --white-soft: #F4F6FA;
       --text-main: #F4F6FA;
       --text-muted: #9FB2CE;
-      --border-navy: rgba(212, 175, 55, 0.3);
+      --border-navy: rgba(212, 175, 55, 0.32);
       --border-soft: rgba(255, 255, 255, 0.12);
 
       --danger: #EF4444;
       --danger-bg: rgba(239, 68, 68, 0.16);
       --orange: #F97316;
       --orange-bg: rgba(249, 115, 22, 0.16);
-      --warn: #F3D36B;
-      --warn-bg: rgba(243, 211, 107, 0.16);
+      --warn: #F3D57A;
+      --warn-bg: rgba(243, 213, 122, 0.16);
       --ok: #10B981;
       --ok-bg: rgba(16, 185, 129, 0.16);
 
@@ -150,6 +150,7 @@
     .btn-ghost { background: rgba(255, 255, 255, 0.07); color: var(--text-main); border: 1px solid var(--border-soft); }
     .btn-danger { background: var(--danger-bg); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.5); }
     .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-xs { min-height: 30px; padding: 3px 8px; font-size: 0.72rem; border-radius: 7px; }
 
     .input, .select, .textarea {
       width: 100%;
@@ -221,6 +222,9 @@
       color: var(--text-main);
       font-size: 0.76rem;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .chip.active { background: var(--gold-500); color: var(--navy-950); border-color: var(--gold-400); }
     .chip.ky-active { background: var(--danger); color: var(--white); border-color: #FCA5A5; }
@@ -242,6 +246,7 @@
     .badge-navy { background: var(--navy-700); color: var(--text-main); border: 1px solid var(--border-soft); }
     .badge-gold { background: var(--gold-100); color: var(--gold-400); border: 1px solid var(--gold-500); }
     .badge-ky { background: var(--danger-bg); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .badge-rec { background: rgba(99, 102, 241, 0.25); color: #C7D2FE; border: 1px solid rgba(129, 140, 248, 0.55); }
 
     .tab-bar {
       display: grid;
@@ -381,8 +386,8 @@
     /* PROJECT STRIP & KPI */
     .project-scroll { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
     .project-chip {
-      min-height: 44px;
-      padding: 7px 13px;
+      min-height: 42px;
+      padding: 6px 12px;
       border-radius: 11px;
       background: var(--navy-900);
       border: 1.5px solid var(--border-soft);
@@ -398,6 +403,7 @@
     .project-chip.active { background: linear-gradient(135deg, var(--gold-400), var(--gold-500)); color: var(--navy-950); border-color: var(--white); }
     .project-chip .cnt { font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); color: var(--gold-400); }
     .project-chip.active .cnt { background: var(--navy-900); color: var(--gold-400); }
+    .color-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.85); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -419,7 +425,7 @@
     }
     .task-card.alert-red { border-color: rgba(239, 68, 68, 0.65); border-left-color: var(--danger); background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), var(--navy-900) 45%); }
     .task-card.alert-orange { border-color: rgba(249, 115, 22, 0.65); border-left-color: var(--orange); background: linear-gradient(90deg, rgba(249, 115, 22, 0.14), var(--navy-900) 45%); }
-    .task-card.alert-gold { border-color: rgba(243, 211, 107, 0.65); border-left-color: var(--gold-400); background: linear-gradient(90deg, rgba(243, 211, 107, 0.12), var(--navy-900) 45%); }
+    .task-card.alert-gold { border-color: rgba(243, 213, 122, 0.65); border-left-color: var(--gold-400); background: linear-gradient(90deg, rgba(243, 213, 122, 0.12), var(--navy-900) 45%); }
     .task-card.completed { opacity: 0.6; border-left-color: #64748B; }
     .task-card.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
 
@@ -503,7 +509,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       line-height: 1.3;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
     .cal-ev-pill.done { opacity: 0.55; text-decoration: line-through; }
     .cal-ev-more { font-size: 0.64rem; color: var(--gold-400); font-weight: 900; text-align: right; padding-right: 2px; }
@@ -531,6 +537,24 @@
       color: #FFFFFF;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
+
+    /* 登録工事ワンタップ選択ボタン */
+    .site-quick-btn {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--navy-800);
+      border: 1.5px solid var(--border-soft);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, border-color 0.12s;
+    }
+    .site-quick-btn:active { transform: scale(0.96); }
+    .site-quick-btn.selected { border-color: var(--gold-400); background: var(--navy-700); box-shadow: 0 0 0 1px var(--gold-400); }
 
     .color-swatch-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
     .color-swatch {
@@ -599,9 +623,10 @@
     .canvas-stage { width: 100%; background: #020617; border-radius: 10px; padding: 8px; display: flex; justify-content: center; align-items: center; }
     #markupCanvas { max-width: 100%; max-height: 56vh; touch-action: none; cursor: crosshair; border-radius: 6px; background: #FFF; }
 
+    /* 上部ゴールド枠通知バナー（リアルタイム同期・操作通知） */
     .toast-stack {
       position: fixed;
-      bottom: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 95;
@@ -619,7 +644,7 @@
       border: 2px solid var(--gold-500);
       border-radius: 12px;
       padding: 11px 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
       font-size: 0.84rem;
       font-weight: 800;
     }
@@ -632,7 +657,7 @@
       #printArea { display: block !important; width: 100%; }
       @page { size: A4 portrait; margin: 10mm; }
       .print-tbl { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 8px; }
-      .print-tbl th { background: #0B1628 !important; color: #FFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 6px; border: 1px solid #0B1628; text-align: left; }
+      .print-tbl th { background: #0B1426 !important; color: #FFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 6px; border: 1px solid #0B1426; text-align: left; }
       .print-tbl td { padding: 6px; border: 1px solid #CBD5E1; vertical-align: top; }
     }
   </style>
@@ -725,8 +750,8 @@
                 <input id="applyName" class="input" placeholder="例：田中 太郎" required />
               </div>
               <div>
-                <label class="field-label" for="applyCompany">所属会社・班名</label>
-                <input id="applyCompany" class="input" placeholder="例：〇〇塗装班" required />
+                <label class="field-label" for="applyCompany">所属会社・役職</label>
+                <input id="applyCompany" class="input" placeholder="例：〇〇塗装班 / 職長" required />
               </div>
             </div>
             <div>
@@ -870,7 +895,7 @@
     </main>
 
     <!-- =======================================================================
-         VIEW B: 📅 予定表（カレンダー＆一覧・個人用／複数用共有・現場色分け）
+         VIEW B: 📅 予定表（工事ワンタップ絞込・繰り返し自動反映・1回除外対応）
          ======================================================================= -->
     <main id="viewCalendar" class="main-wrap hidden">
       <!-- 予定表上部コントロール -->
@@ -882,7 +907,13 @@
           <button type="button" id="calScopeShared" class="tab-btn" onclick="setCalScope('shared')">👥 複数用（共有）</button>
         </div>
 
-        <!-- アクション＆フィルター行 -->
+        <!-- ★新機能① 工事別ワンタップ絞り込みバー -->
+        <div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--gold-400); margin-bottom:5px;">🏗️ 工事別ワンタップ絞り込み</div>
+          <div id="calProjectFilterBar" class="project-scroll"></div>
+        </div>
+
+        <!-- アクション＆表示切替行 -->
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" class="btn btn-gold btn-sm" onclick="openScheduleModal()">＋ 予定を追加</button>
@@ -890,25 +921,20 @@
             <button type="button" class="btn btn-navy btn-sm" onclick="openSchedLineModal()">💬 予定をLINE共有</button>
             <button type="button" class="btn btn-ghost btn-sm" onclick="manualFullSync()">🔄 同期</button>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <select id="calSiteFilter" class="select" style="width:auto; min-height:36px; font-size:0.8rem;" onchange="renderCalendarView()">
-              <option value="all">すべての現場</option>
-            </select>
-            <div class="tab-bar" style="width:auto; padding:3px;">
-              <button type="button" id="calViewGridBtn" class="tab-btn active" style="min-height:32px; padding:0 10px; font-size:0.76rem;" onclick="setCalViewMode('grid')">📅 カレンダー</button>
-              <button type="button" id="calViewListBtn" class="tab-btn" style="min-height:32px; padding:0 10px; font-size:0.76rem;" onclick="setCalViewMode('list')">📑 一覧</button>
-            </div>
+          <div class="tab-bar" style="width:auto; padding:3px;">
+            <button type="button" id="calViewGridBtn" class="tab-btn active" style="min-height:32px; padding:0 10px; font-size:0.76rem;" onclick="setCalViewMode('grid')">🗓️ 月間カレンダー</button>
+            <button type="button" id="calViewListBtn" class="tab-btn" style="min-height:32px; padding:0 10px; font-size:0.76rem;" onclick="setCalViewMode('list')">📃 一覧表示</button>
           </div>
         </div>
       </section>
 
-      <!-- カレンダーグリッド表示エリア -->
+      <!-- 月間ナビゲーション＆カレンダーグリッド -->
       <section id="calGridSection" class="card">
         <div class="cal-header-bar">
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-navy btn-sm" onclick="shiftCalMonth(-1)">◀ 前月</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="jumpCalToday()">今日</button>
-            <button type="button" class="btn btn-navy btn-sm" onclick="shiftCalMonth(1)">翌月 ▶</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="jumpCalToday()">今月</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="shiftCalMonth(1)">次月 ▶</button>
           </div>
           <div id="calMonthTitle" class="cal-month-title">2026年 12月</div>
         </div>
@@ -919,7 +945,7 @@
         <div id="calGrid" class="cal-grid"></div>
       </section>
 
-      <!-- 選択日の予定タイムライン -->
+      <!-- 選択日の予定詳細カード一覧 -->
       <section id="calSelectedDaySection" class="card">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
           <h3 id="calSelectedDayTitle" style="font-size:0.98rem; font-weight:900; color:var(--gold-400);">選択日の予定</h3>
@@ -928,11 +954,15 @@
         <div id="calSelectedDayList" class="task-list"></div>
       </section>
 
-      <!-- 一覧表示エリア（今後の予定リスト） -->
+      <!-- 一覧表示エリア（表示月の展開リスト） -->
       <section id="calListSection" class="card hidden">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-          <h3 style="font-size:0.98rem; font-weight:900; color:var(--gold-400);">📑 予定一覧（日付順）</h3>
-          <button type="button" class="btn btn-gold btn-sm" onclick="openScheduleModal()">＋ 予定を追加</button>
+        <div class="cal-header-bar">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-navy btn-sm" onclick="shiftCalMonth(-1)">◀ 前月</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="jumpCalToday()">今月</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="shiftCalMonth(1)">次月 ▶</button>
+          </div>
+          <h3 id="calListTitle" style="font-size:0.98rem; font-weight:900; color:var(--gold-400);">📃 予定一覧</h3>
         </div>
         <div id="calUpcomingList" class="task-list"></div>
       </section>
@@ -940,10 +970,10 @@
   </div>
 
   <!-- =========================================================================
-       MODAL: SCHEDULE CREATE / EDIT (予定の登録・編集)
+       MODAL: SCHEDULE CREATE / EDIT (工事ワンタップ・繰り返し・除外日管理対応)
        ========================================================================= -->
   <div id="scheduleModal" class="modal-bg hidden" onclick="if(event.target===this) closeScheduleModal()">
-    <div class="modal-box" style="max-width:620px;">
+    <div class="modal-box" style="max-width:650px;">
       <div class="modal-head">
         <h3 id="schedModalTitle">📅 予定を登録</h3>
         <button type="button" class="modal-close" onclick="closeScheduleModal()">×</button>
@@ -951,6 +981,17 @@
       <div class="modal-body">
         <input type="hidden" id="editSchedId" />
         <input type="hidden" id="editSchedOrigScope" />
+
+        <!-- ★新機能① 登録工事からワンタップ選択エリア -->
+        <div style="background:var(--navy-900); padding:10px; border-radius:10px; border:1.5px solid var(--border-navy);">
+          <label class="field-label" style="margin-bottom:6px;">🏗️ 登録工事からワンタップ選択（現場名・色・共有メンバー自動セット）</label>
+          <div id="schedProjectQuickBtns" class="chip-row" style="margin-top:0;"></div>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+            <input id="sSiteName" list="siteNameDatalist" class="input" placeholder="または現場名を自由入力..." oninput="syncModalSiteColorPreview()" />
+            <datalist id="siteNameDatalist"></datalist>
+            <input id="sSiteColorPicker" type="color" value="#3B82F6" title="現場カラーを変更" style="width:48px; height:44px; border:none; border-radius:8px; background:none; cursor:pointer; flex-shrink:0;" />
+          </div>
+        </div>
 
         <!-- 区分切替（個人用 / 複数用共有） -->
         <div>
@@ -970,18 +1011,38 @@
               <button type="button" class="chip" style="min-height:26px; font-size:0.7rem;" onclick="toggleAllSchedMembers(false)">解除</button>
             </div>
           </div>
-          <div id="schedMembersList" style="display:flex; flex-direction:column; gap:5px; max-height:150px; overflow-y:auto;"></div>
+          <div id="schedMembersList" style="display:flex; flex-direction:column; gap:5px; max-height:140px; overflow-y:auto;"></div>
         </div>
 
-        <!-- 日付（開始日〜終了日） -->
-        <div class="grid-2">
-          <div>
-            <label class="field-label" for="sStartDate">日付（開始日・必須）</label>
-            <input id="sStartDate" type="date" class="input" required />
+        <!-- ★新機能② 繰り返し設定（その日だけ / 毎週 / 毎月） -->
+        <div style="background:var(--navy-900); padding:10px; border-radius:10px; border:1.5px solid var(--border-navy);">
+          <label class="field-label">🔁 繰り返し設定</label>
+          <div class="tab-bar cols-3">
+            <button type="button" id="sRecNoneBtn" class="tab-btn active" onclick="setModalSchedRec('none')">📌 その日だけ</button>
+            <button type="button" id="sRecWeeklyBtn" class="tab-btn" onclick="setModalSchedRec('weekly')">🔁 毎週</button>
+            <button type="button" id="sRecMonthlyBtn" class="tab-btn" onclick="setModalSchedRec('monthly')">🗓️ 毎月</button>
           </div>
-          <div>
-            <label class="field-label" for="sEndDate">終了日（複数日の場合）</label>
-            <input id="sEndDate" type="date" class="input" />
+
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label class="field-label" for="sStartDate">日付（開始日・必須）</label>
+              <input id="sStartDate" type="date" class="input" onchange="updateRecurrenceHint()" required />
+            </div>
+            <div id="sEndDateWrap">
+              <label class="field-label" for="sEndDate">終了日（複数日の場合）</label>
+              <input id="sEndDate" type="date" class="input" />
+            </div>
+            <div id="sRecEndDateWrap" class="hidden">
+              <label class="field-label" for="sRecEndDate">繰り返し終了日（任意・空欄で無期限）</label>
+              <input id="sRecEndDate" type="date" class="input" />
+            </div>
+          </div>
+          <div id="sRecHint" style="font-size:0.76rem; color:var(--gold-400); font-weight:800; margin-top:6px;"></div>
+
+          <!-- ★新機能③ 除外済みの日付リスト（復活ボタン付き） -->
+          <div id="sExcludedWrap" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-soft);">
+            <label class="field-label" style="margin-bottom:4px;">🚫 除外済みの日付（1回だけ外した日）</label>
+            <div id="sExcludedList" class="chip-row" style="margin-top:0;"></div>
           </div>
         </div>
 
@@ -1000,28 +1061,18 @@
           </div>
           <div class="chip-row">
             <button type="button" class="chip" onclick="applyTimePreset('allday')">終日</button>
-            <button type="button" class="chip" onclick="applyTimePreset('08:00','08:30')">08:00 朝礼</button>
-            <button type="button" class="chip" onclick="applyTimePreset('09:00','12:00')">09:00-12:00</button>
-            <button type="button" class="chip" onclick="applyTimePreset('13:00','17:00')">13:00-17:00</button>
+            <button type="button" class="chip" onclick="applyTimePreset('08:00','08:30')">8:00 朝礼</button>
+            <button type="button" class="chip" onclick="applyTimePreset('09:00','12:00')">9:00 午前</button>
+            <button type="button" class="chip" onclick="applyTimePreset('13:00','17:00')">13:00 午後</button>
+            <button type="button" class="chip" onclick="applyTimePreset('17:00','18:00')">17:00 夕方</button>
           </div>
-        </div>
-
-        <!-- 現場名＆その場でカラー確認・変更 -->
-        <div style="background:var(--navy-900); padding:10px; border-radius:10px; border:1.5px solid var(--border-navy);">
-          <label class="field-label" for="sSiteName">🏗 現場名（候補選択または自由入力）</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input id="sSiteName" list="siteNameDatalist" class="input" placeholder="例：〇〇マンション大規模修繕工事" oninput="syncModalSiteColorPreview()" />
-            <datalist id="siteNameDatalist"></datalist>
-            <input id="sSiteColorPicker" type="color" value="#3B82F6" title="現場カラーを変更" style="width:48px; height:44px; border:none; border-radius:8px; background:none; cursor:pointer; flex-shrink:0;" />
-          </div>
-          <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">※ 右のカラーボックスから、この現場の色をその場で変更・登録できます。</div>
         </div>
 
         <!-- 内容＆補足メモ -->
         <div>
           <label class="field-label" for="sContent">📝 予定内容（必須・音声入力可）</label>
           <div class="input-mic-wrap">
-            <input id="sContent" class="input" placeholder="例：足場解体立会い / 定例会議 / 資材搬入" required />
+            <input id="sContent" class="input" placeholder="例：定例会議 / 足場解体立会い / 資材搬入" required />
             <button type="button" id="micSchedContent" class="btn-mic" onclick="toggleVoice('sContent','micSchedContent')">🎤</button>
           </div>
         </div>
@@ -1037,9 +1088,29 @@
         </label>
       </div>
       <div class="modal-foot">
-        <button type="button" id="btnDelSchedModal" class="btn btn-danger hidden" style="margin-right:auto;" onclick="deleteCurrentSchedule()">🗑 削除</button>
+        <button type="button" id="btnDelSchedModal" class="btn btn-danger hidden" style="margin-right:auto;" onclick="deleteCurrentSchedule()">🗑 完全削除</button>
         <button type="button" class="btn btn-ghost" onclick="closeScheduleModal()">キャンセル</button>
         <button type="button" class="btn btn-gold" onclick="saveScheduleModal()">💾 予定を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: EXCLUDE SINGLE OCCURRENCE CONFIRMATION (1回だけ除外確認)
+       ========================================================================= -->
+  <div id="excludeConfirmModal" class="modal-bg hidden" style="z-index:84;" onclick="if(event.target===this) closeExcludeConfirm()">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3>🚫 この日だけ予定から外す</h3>
+        <button type="button" class="modal-close" onclick="closeExcludeConfirm()">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="excludeConfirmMsg" style="font-size:0.88rem; line-height:1.6;"></p>
+        <p style="font-size:0.78rem; color:var(--text-muted);">※ 他の週・月の繰り返し予定はそのまま残ります。あとから編集画面で復活させることも可能です。</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeExcludeConfirm()">キャンセル</button>
+        <button type="button" class="btn btn-danger" onclick="confirmExcludeOccurrence()">🚫 この日だけ外す</button>
       </div>
     </div>
   </div>
@@ -1085,6 +1156,7 @@
       <div class="modal-body">
         <select id="schedLineRange" class="select" onchange="buildSchedLineText()">
           <option value="day">選択日の予定のみ</option>
+          <option value="week">選択日を含む1週間の予定</option>
           <option value="month">表示中の月間予定すべて</option>
         </select>
         <textarea id="schedLineOutput" class="textarea" rows="10" style="font-size:0.84rem;"></textarea>
@@ -1122,7 +1194,7 @@
               <button type="button" class="chip" onclick="setTaskDuePreset(0)">今日</button>
               <button type="button" class="chip" onclick="setTaskDuePreset(1)">明日</button>
               <button type="button" class="chip" onclick="setTaskDuePreset(3)">3日後</button>
-              <button type="button" class="chip" onclick="setTaskDuePreset(7)">来週</button>
+              <button type="button" class="chip" onclick="setTaskDuePreset(7)">1週間後</button>
               <button type="button" class="chip" onclick="document.getElementById('tDue').value=''">クリア</button>
             </div>
           </div>
@@ -1225,7 +1297,16 @@
       <form onsubmit="saveProjectModal(event)">
         <div class="modal-body">
           <input type="hidden" id="editProjId" />
-          <div><label class="field-label" for="pName">工事名（必須）</label><input id="pName" class="input" placeholder="例：〇〇マンション大規模修繕工事" required /></div>
+          <div style="display:flex; gap:8px; align-items:flex-end;">
+            <div style="flex:1;">
+              <label class="field-label" for="pName">工事名（必須）</label>
+              <input id="pName" class="input" placeholder="例：〇〇マンション大規模修繕工事" required />
+            </div>
+            <div>
+              <label class="field-label" for="pColor">現場カラー</label>
+              <input id="pColor" type="color" value="#3B82F6" style="width:48px; height:44px; border:none; border-radius:8px; background:none; cursor:pointer;" />
+            </div>
+          </div>
           <div class="grid-2">
             <div><label class="field-label" for="pClient">発注者・元請</label><input id="pClient" class="input" placeholder="例：〇〇管理組合" /></div>
             <div><label class="field-label" for="pMemo">現場メモ</label><input id="pMemo" class="input" placeholder="例：作業時間 8:30〜17:00" /></div>
@@ -1292,7 +1373,7 @@
       <div class="modal-body">
         <div class="tab-bar">
           <button type="button" id="admTabUsers" class="tab-btn active" onclick="switchAdminTab('users')">👥 申請・メンバー承認</button>
-          <button type="button" id="admTabCloud" class="tab-btn" onclick="switchAdminTab('cloud')">☁️ Firebase連携確認</button>
+          <button type="button" id="admTabCloud" class="tab-btn" onclick="switchAdminTab('cloud')">☁️ クラウド・PIN設定</button>
         </div>
         <div id="admPaneUsers" style="display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1306,9 +1387,16 @@
             ☁️ 接続先：hirotasuku-f6d4d（REST API / SSE 3重自動同期）
           </div>
           <div><label class="field-label">Database URL</label><input id="admDbUrl" class="input" readonly /></div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-navy btn-sm" onclick="testCloudPing()">📡 接続テスト</button>
             <button type="button" class="btn btn-gold btn-sm" onclick="manualFullSync()">🔄 全データ手動同期</button>
+          </div>
+          <div style="border-top:1px solid var(--border-soft); padding-top:10px; display:flex; gap:8px; align-items:flex-end;">
+            <div style="flex:1;">
+              <label class="field-label" for="newAdminPinInput">管理PIN変更（4桁数字）</label>
+              <input id="newAdminPinInput" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="新しい4桁PIN" />
+            </div>
+            <button type="button" class="btn btn-gold" onclick="changeAdminPin()">PIN変更</button>
           </div>
         </div>
       </div>
@@ -1420,13 +1508,13 @@
       appId: "1:807508016190:web:2d3af7cf00d101f322e56f"
     };
 
-    const PHASES = ['着工前', '足場', '下地補修', 'シーリング', '塗装', '防水', '設備', '検査', '是正', '引渡し', 'その他'];
-    const BALLS = ['自社', '元請', '協力業者', '施主/監理', '資材メーカー', '役所', '未設定'];
+    const PHASES = ['仮設', '躯体', '外装', '防水', '塗装', '内装', '設備', '検査', '事務', 'その他'];
+    const BALLS = ['自社', '元請', '協力業者', '施主', '設計', '役所', '未設定'];
     const KY_TAGS = ['墜落転落', '飛来落下', '第三者災害', '火気', '重機', '感電', '熱中症', '挟まれ'];
     const PRIO_MAP = { high: { label: '▲ 高', w: 3 }, medium: { label: '● 中', w: 2 }, low: { label: '▼ 低', w: 1 } };
     const REC_MAP = { none: 'なし', daily: '毎日', weekly: '毎週', monthly: '毎月' };
+    const DOW_JP = ['日', '月', '火', '水', '木', '金', '土'];
 
-    // 現場色分け用 高視認性カラーパレット（12色）
     const SITE_COLOR_PALETTE = [
       '#3B82F6', '#10B981', '#F59E0B', '#EF4444',
       '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16',
@@ -1437,10 +1525,10 @@
       {
         id: 't_ext', name: '外壁改修基本セット（5件）',
         items: [
-          { title: '着工前現況写真撮影・既存傷確認', phase: '着工前', priority: 'high', offset: 0 },
-          { title: '外壁タイル打診検査・浮き箇所マーキング', phase: '下地補修', priority: 'high', offset: 1 },
-          { title: 'ひび割れ・爆裂補修 数量立会い確認', phase: '下地補修', priority: 'high', offset: 2 },
-          { title: 'シーリング撤去・プライマー塗布確認', phase: 'シーリング', priority: 'medium', offset: 4 },
+          { title: '着工前現況写真撮影・既存傷確認', phase: '仮設', priority: 'high', offset: 0 },
+          { title: '外壁タイル打診検査・浮き箇所マーキング', phase: '外装', priority: 'high', offset: 1 },
+          { title: 'ひび割れ・爆裂補修 数量立会い確認', phase: '外装', priority: 'high', offset: 2 },
+          { title: 'シーリング撤去・プライマー塗布確認', phase: '防水', priority: 'medium', offset: 4 },
           { title: '外壁改修完了自主検査・是正確認', phase: '検査', priority: 'high', offset: 7 }
         ]
       },
@@ -1457,18 +1545,18 @@
         id: 't_fin', name: '竣工検査前セット（4件）',
         items: [
           { title: '社内自主検査・指摘リスト作成', phase: '検査', priority: 'high', offset: 0 },
-          { title: '是正手直し完了写真撮影', phase: '是正', priority: 'high', offset: 2 },
-          { title: '最終美装クリーニング・鍵確認', phase: '引渡し', priority: 'medium', offset: 3 },
-          { title: '竣工書類・保証書・写真台帳引渡し', phase: '引渡し', priority: 'high', offset: 5 }
+          { title: '是正手直し完了写真撮影', phase: '検査', priority: 'high', offset: 2 },
+          { title: '最終美装クリーニング・鍵確認', phase: '内装', priority: 'medium', offset: 3 },
+          { title: '竣工書類・保証書・写真台帳引渡し', phase: '事務', priority: 'high', offset: 5 }
         ]
       }
     ];
 
     /* =========================================================================
-       2. STATE & INDEXEDDB (SAFE VERSION UPGRADE: kv + schedules + siteColors)
+       2. STATE & INDEXEDDB (SAFE VERSION UPGRADE)
        ========================================================================= */
     const DB_NAME = 'HIROtasukuFinalDB';
-    const DB_VER = 2; // 既存 v1 の kv ストアを壊さず schedules / siteColors を追加
+    const DB_VER = 2;
     let idb = null;
 
     let state = {
@@ -1482,25 +1570,31 @@
       pendingUserId: null,
       adminPinHash: null,
       syncQueue: [],
-      // 予定表（カレンダー）用データ
-      personalSchedules: [], // 本人専用・非公開
-      sharedSchedules: [],   // 複数用・Firebase共有
-      siteColors: {}         // { "現場名": "#3B82F6" }
+      personalSchedules: [],
+      sharedSchedules: [],
+      siteColors: {}
     };
 
     let mainMode = 'tasks'; // 'tasks' | 'calendar'
     let calState = {
       year: new Date().getFullYear(),
-      month: new Date().getMonth(), // 0-11
+      month: new Date().getMonth(),
       selectedDate: offsetYMD(0),
-      scope: 'all', // 'all' | 'personal' | 'shared'
-      viewMode: 'grid' // 'grid' | 'list'
+      scope: 'all',       // 'all' | 'personal' | 'shared'
+      viewMode: 'grid',   // 'grid' | 'list'
+      siteFilter: 'all'   // 'all' | 現場名
     };
 
     let draftSubtasks = [];
     let draftPhotos = [];
     let draftKySet = new Set();
     let undoSnapshot = null;
+
+    // 予定モーダル用一時状態
+    let modalSchedScope = 'personal';
+    let modalSchedRec = 'none';
+    let modalExcludedDates = [];
+    let pendingExcludeCtx = null;
 
     let sseProj = null;
     let sseSched = null;
@@ -1720,7 +1814,7 @@
         }
       }
 
-      // 2. 共有予定表
+      // 2. 共有予定表（既存互換の sharedSchedules を使用）
       const sRes = await fbFetch('sharedSchedules', 'GET');
       if (sRes.ok) {
         const rawS = sRes.data || {};
@@ -1942,13 +2036,12 @@
     }
 
     /* =========================================================================
-       6. NEW MODULE: 📅 予定表（カレンダー・現場色分け・個人用/複数用共有）
+       6. CALENDAR MODULE (工事ワンタップ連動・繰り返し自動展開・1回除外対応)
        ========================================================================= */
     function getSiteColor(siteName) {
       const name = String(siteName || '').trim();
       if (!name) return '#64748B';
       if (state.siteColors[name]) return state.siteColors[name];
-      // 未登録の現場名には安定した自動カラーを割り当て
       let h = 0;
       for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
       return SITE_COLOR_PALETTE[h % SITE_COLOR_PALETTE.length];
@@ -1980,12 +2073,11 @@
       else if (calState.scope === 'shared') list = shared;
       else list = [...personal, ...shared];
 
-      const siteFilter = document.getElementById('calSiteFilter')?.value || 'all';
-      if (siteFilter !== 'all') list = list.filter(ev => (ev.siteName || '') === siteFilter);
+      if (calState.siteFilter !== 'all') {
+        list = list.filter(ev => (ev.siteName || '') === calState.siteFilter);
+      }
 
       list.sort((a, b) => {
-        const dCmp = (a.startDate || '').localeCompare(b.startDate || '');
-        if (dCmp !== 0) return dCmp;
         if (a.allDay && !b.allDay) return -1;
         if (!a.allDay && b.allDay) return 1;
         return (a.startTime || '').localeCompare(b.startTime || '');
@@ -1993,10 +2085,44 @@
       return list;
     }
 
+    // ★新機能②＆③：繰り返し自動展開（毎週・毎月＋月末補正＋終了日＋除外日チェック）
     function eventOccursOnDate(ev, ymd) {
-      const s = ev.startDate || '';
-      const e = ev.endDate || s;
-      return ymd >= s && ymd <= e;
+      if (!ev || !ev.startDate || !ymd) return false;
+      if (Array.isArray(ev.excludedDates) && ev.excludedDates.includes(ymd)) return false;
+
+      const rec = ev.recurrence || 'none';
+      if (rec === 'none') {
+        const s = ev.startDate;
+        const e = ev.endDate || s;
+        return ymd >= s && ymd <= e;
+      }
+
+      // 繰り返し予定（weekly / monthly）
+      if (ymd < ev.startDate) return false;
+      if (ev.recurrenceEndDate && ymd > ev.recurrenceEndDate) return false;
+
+      const startD = new Date(ev.startDate + 'T00:00:00');
+      const targetD = new Date(ymd + 'T00:00:00');
+
+      if (rec === 'weekly') {
+        return startD.getDay() === targetD.getDay();
+      }
+      if (rec === 'monthly') {
+        const wantDay = startD.getDate();
+        const lastDayOfTargetMonth = new Date(targetD.getFullYear(), targetD.getMonth() + 1, 0).getDate();
+        const effectiveDay = Math.min(wantDay, lastDayOfTargetMonth);
+        return targetD.getDate() === effectiveDay;
+      }
+      return false;
+    }
+
+    function getRecurrenceBadgeText(ev) {
+      const rec = ev.recurrence || 'none';
+      if (rec === 'none' || !ev.startDate) return '';
+      const d = new Date(ev.startDate + 'T00:00:00');
+      if (rec === 'weekly') return `🔁 毎週 ${DOW_JP[d.getDay()]}曜`;
+      if (rec === 'monthly') return `🗓️ 毎月 ${d.getDate()}日`;
+      return '';
     }
 
     function setCalScope(scope) {
@@ -2004,6 +2130,11 @@
       document.getElementById('calScopeAll').classList.toggle('active', scope === 'all');
       document.getElementById('calScopePersonal').classList.toggle('active', scope === 'personal');
       document.getElementById('calScopeShared').classList.toggle('active', scope === 'shared');
+      renderCalendarView();
+    }
+
+    function setCalSiteFilter(siteName) {
+      calState.siteFilter = siteName;
       renderCalendarView();
     }
 
@@ -2037,21 +2168,30 @@
       renderCalendarView();
     }
 
-    function renderCalendarView() {
-      // 現場名フィルター更新
-      const sel = document.getElementById('calSiteFilter');
-      if (sel) {
-        const prev = sel.value || 'all';
-        const sites = getAllKnownSiteNames();
-        sel.innerHTML = '<option value="all">すべての現場</option>' + sites.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-        if (sites.includes(prev)) sel.value = prev;
+    function renderCalProjectFilterBar() {
+      const bar = document.getElementById('calProjectFilterBar');
+      if (!bar) return;
+      const sites = getAllKnownSiteNames();
+      if (calState.siteFilter !== 'all' && !sites.includes(calState.siteFilter)) {
+        calState.siteFilter = 'all';
       }
+      let html = `<button type="button" class="project-chip ${calState.siteFilter === 'all' ? 'active' : ''}" onclick="setCalSiteFilter('all')"><span>📋 すべて</span></button>`;
+      sites.forEach(name => {
+        const col = getSiteColor(name);
+        const isAct = calState.siteFilter === name;
+        html += `<button type="button" class="project-chip ${isAct ? 'active' : ''}" onclick="setCalSiteFilter('${esc(name).replace(/'/g, "\\'")}')"><span class="color-dot" style="background:${col};"></span><span>${esc(name)}</span></button>`;
+      });
+      bar.innerHTML = html;
+    }
+
+    function renderCalendarView() {
+      renderCalProjectFilterBar();
 
       const events = getFilteredSchedules();
       const todayYmd = offsetYMD(0);
 
-      // 月タイトル
       document.getElementById('calMonthTitle').textContent = `${calState.year}年 ${calState.month + 1}月`;
+      document.getElementById('calListTitle').textContent = `📃 ${calState.year}年 ${calState.month + 1}月の予定一覧`;
 
       // 月間グリッド描画
       const firstDay = new Date(calState.year, calState.month, 1);
@@ -2072,8 +2212,9 @@
         const dayEvs = events.filter(ev => eventOccursOnDate(ev, ymd));
         const pills = dayEvs.slice(0, 3).map(ev => {
           const col = getSiteColor(ev.siteName);
+          const recMark = (ev.recurrence && ev.recurrence !== 'none') ? '🔁' : '';
           const icon = ev.scope === 'shared' ? '👥' : '👤';
-          const lbl = ev.siteName ? `${icon}${ev.siteName}` : `${icon}${ev.content}`;
+          const lbl = ev.siteName ? `${recMark}${icon}${ev.siteName}` : `${recMark}${icon}${ev.content}`;
           return `<div class="cal-ev-pill ${ev.completed ? 'done' : ''}" style="background:${col};">${esc(lbl)}</div>`;
         }).join('');
         const more = dayEvs.length > 3 ? `<div class="cal-ev-more">+${dayEvs.length - 3}件</div>` : '';
@@ -2093,18 +2234,25 @@
       document.getElementById('calSelectedDayTitle').textContent = `📅 ${selDate} の予定（${selEvs.length}件）`;
       document.getElementById('calSelectedDayList').innerHTML = selEvs.length === 0
         ? '<div style="padding:16px; text-align:center; color:var(--text-muted);">この日の予定はありません。</div>'
-        : selEvs.map(schedCardHTML).join('');
+        : selEvs.map(ev => schedCardHTML(ev, selDate)).join('');
 
-      // 一覧表示（今後の予定リスト）
-      document.getElementById('calUpcomingList').innerHTML = events.length === 0
-        ? '<div style="padding:16px; text-align:center; color:var(--text-muted);">該当する予定はありません。</div>'
-        : events.map(schedCardHTML).join('');
+      // 一覧表示（表示中の月の各日を展開して日付順に表示）
+      const daysInMonth = new Date(calState.year, calState.month + 1, 0).getDate();
+      const expanded = [];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${calState.year}-${String(calState.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        events.filter(ev => eventOccursOnDate(ev, ymd)).forEach(ev => expanded.push({ ev, ymd }));
+      }
+      document.getElementById('calUpcomingList').innerHTML = expanded.length === 0
+        ? '<div style="padding:16px; text-align:center; color:var(--text-muted);">この月の該当する予定はありません。</div>'
+        : expanded.map(item => schedCardHTML(item.ev, item.ymd)).join('');
     }
 
-    function schedCardHTML(ev) {
+    function schedCardHTML(ev, targetYmd) {
       const col = getSiteColor(ev.siteName);
       const timeStr = ev.allDay ? '終日' : `${ev.startTime || ''}${ev.endTime ? '〜' + ev.endTime : ''}`;
-      const dateRange = (ev.endDate && ev.endDate !== ev.startDate) ? `${ev.startDate} 〜 ${ev.endDate}` : ev.startDate;
+      const isRec = ev.recurrence && ev.recurrence !== 'none';
+      const recBadge = isRec ? `<span class="badge badge-rec">${getRecurrenceBadgeText(ev)}</span>` : '';
       const scopeBadge = ev.scope === 'shared'
         ? '<span class="badge badge-gold">👥 複数用（共有）</span>'
         : '<span class="badge badge-navy">👤 個人用</span>';
@@ -2117,21 +2265,71 @@
           <input type="checkbox" class="task-check" ${ev.completed ? 'checked' : ''} onchange="toggleScheduleComplete('${ev.id}','${ev.scope}')" />
           <div style="flex:1; min-width:0; cursor:pointer;" onclick="openScheduleModal('${ev.id}', null, '${ev.scope}')">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-bottom:4px;">
+              <span class="badge badge-navy" style="color:var(--gold-400);">${esc(targetYmd)}</span>
               ${ev.siteName ? `<span class="site-badge" style="background:${col};">🏗 ${esc(ev.siteName)}</span>` : ''}
               <span class="badge badge-navy">⏰ ${esc(timeStr)}</span>
+              ${recBadge}
               ${scopeBadge}
-              <span style="font-size:0.72rem; color:var(--text-muted); font-weight:800;">${esc(dateRange)}</span>
             </div>
             <div class="sched-title" style="font-size:0.98rem; font-weight:900; color:var(--white);">${esc(ev.content)}</div>
             ${ev.memo ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${esc(ev.memo)}</div>` : ''}
             <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
               作成: ${esc(ev.createdByName || '-')}
               ${memberNames ? ` ／ 共有: ${esc(memberNames)}` : ''}
+              ${ev.recurrenceEndDate ? ` ／ 〜${esc(ev.recurrenceEndDate)}まで` : ''}
             </div>
+            ${isRec ? `
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-danger btn-xs" onclick="event.stopPropagation(); openExcludeConfirm('${ev.id}','${ev.scope}','${targetYmd}')">🚫 この日だけ外す</button>
+              </div>
+            ` : ''}
           </div>
           <button type="button" class="btn btn-navy btn-sm" onclick="openScheduleModal('${ev.id}', null, '${ev.scope}')">編集</button>
         </article>
       `;
+    }
+
+    // ★新機能①：予定モーダル内の登録工事ワンタップ選択＆共有メンバー自動引き継ぎ
+    function renderSchedProjectQuickBtns(selectedSiteName = '') {
+      const box = document.getElementById('schedProjectQuickBtns');
+      const activeProjs = state.projects.filter(p => !p.archived);
+      if (activeProjs.length === 0) {
+        box.innerHTML = '<span style="font-size:0.76rem; color:var(--text-muted);">タスク管理に登録された工事がありません（下の欄から自由入力できます）。</span>';
+        return;
+      }
+      box.innerHTML = activeProjs.map(p => {
+        const col = getSiteColor(p.name);
+        const isSel = p.name === selectedSiteName;
+        const mCnt = (p.sharedMembers || []).length;
+        return `
+          <button type="button" class="site-quick-btn ${isSel ? 'selected' : ''}" onclick="pickProjectForSchedule('${p.id}')">
+            <span class="color-dot" style="background:${col};"></span>
+            <span>${esc(p.name)}</span>
+            ${mCnt > 0 ? `<span style="font-size:0.68rem; color:var(--gold-400);">👥${mCnt}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickProjectForSchedule(pid) {
+      const proj = state.projects.find(p => p.id === pid);
+      if (!proj) return;
+      document.getElementById('sSiteName').value = proj.name;
+      document.getElementById('sSiteColorPicker').value = getSiteColor(proj.name);
+      renderSchedProjectQuickBtns(proj.name);
+
+      // タスク管理側で共有メンバーが設定されている場合は自動で「複数用（共有）」に切替＆チェック引き継ぎ
+      const members = Array.isArray(proj.sharedMembers) ? proj.sharedMembers : [];
+      if (members.length > 0) {
+        setModalSchedScope('shared');
+        const mSet = new Set(members);
+        document.querySelectorAll('.sched-member-chk').forEach(el => {
+          el.checked = mSet.has(el.value);
+        });
+        showToast(`🏗️「${proj.name}」の現場名・色・共有メンバー(${members.length}名)を自動セットしました`);
+      } else {
+        showToast(`🏗️「${proj.name}」の現場名と色をセットしました`);
+      }
     }
 
     function openScheduleModal(schedId = null, defaultDate = null, scopeHint = null) {
@@ -2148,16 +2346,19 @@
 
       document.getElementById('sStartDate').value = ev ? ev.startDate : (defaultDate || calState.selectedDate || offsetYMD(0));
       document.getElementById('sEndDate').value = ev ? (ev.endDate || '') : '';
+      document.getElementById('sRecEndDate').value = ev ? (ev.recurrenceEndDate || '') : '';
       document.getElementById('sAllDay').checked = ev ? Boolean(ev.allDay) : false;
       document.getElementById('sStartTime').value = ev ? (ev.startTime || '08:30') : '08:30';
       document.getElementById('sEndTime').value = ev ? (ev.endTime || '17:00') : '17:00';
       toggleSchedAllDay(document.getElementById('sAllDay').checked);
 
-      // 現場名候補（マイ工事＋色登録済み）
+      // 現場名候補＆ワンタップボタン
       const sites = getAllKnownSiteNames();
       document.getElementById('siteNameDatalist').innerHTML = sites.map(n => `<option value="${esc(n)}"></option>`).join('');
-      document.getElementById('sSiteName').value = ev ? (ev.siteName || '') : '';
+      const initSite = ev ? (ev.siteName || '') : (calState.siteFilter !== 'all' ? calState.siteFilter : '');
+      document.getElementById('sSiteName').value = initSite;
       syncModalSiteColorPreview();
+      renderSchedProjectQuickBtns(initSite);
 
       document.getElementById('sContent').value = ev ? (ev.content || '') : '';
       document.getElementById('sMemo').value = ev ? (ev.memo || '') : '';
@@ -2176,6 +2377,11 @@
         `).join('');
 
       setModalSchedScope(initScope);
+      setModalSchedRec(ev ? (ev.recurrence || 'none') : 'none');
+
+      // 除外済み日付リスト
+      modalExcludedDates = Array.isArray(ev?.excludedDates) ? [...ev.excludedDates].sort() : [];
+      renderModalExcludedDates();
 
       // 削除ボタンの表示制御：個人用は本人可、複数用（共有）は社長（管理者）のみ
       const canDel = ev && (ev.scope === 'personal' ? ev.ownerId === state.currentUserId : isAdmin());
@@ -2185,7 +2391,6 @@
     }
     function closeScheduleModal() { document.getElementById('scheduleModal').classList.add('hidden'); }
 
-    let modalSchedScope = 'personal';
     function setModalSchedScope(sc) {
       modalSchedScope = sc;
       document.getElementById('sScopePersonalBtn').classList.toggle('active', sc === 'personal');
@@ -2193,14 +2398,96 @@
       document.getElementById('schedMembersBox').classList.toggle('hidden', sc !== 'shared');
     }
 
+    function setModalSchedRec(rec) {
+      modalSchedRec = rec;
+      document.getElementById('sRecNoneBtn').classList.toggle('active', rec === 'none');
+      document.getElementById('sRecWeeklyBtn').classList.toggle('active', rec === 'weekly');
+      document.getElementById('sRecMonthlyBtn').classList.toggle('active', rec === 'monthly');
+      document.getElementById('sEndDateWrap').classList.toggle('hidden', rec !== 'none');
+      document.getElementById('sRecEndDateWrap').classList.toggle('hidden', rec === 'none');
+      updateRecurrenceHint();
+    }
+
+    function updateRecurrenceHint() {
+      const hint = document.getElementById('sRecHint');
+      const sd = document.getElementById('sStartDate').value;
+      if (!sd || modalSchedRec === 'none') { hint.textContent = ''; return; }
+      const d = new Date(sd + 'T00:00:00');
+      if (modalSchedRec === 'weekly') {
+        hint.textContent = `🔁 毎週 ${DOW_JP[d.getDay()]}曜日 に自動でカレンダーへ反映されます`;
+      } else if (modalSchedRec === 'monthly') {
+        hint.textContent = `🗓️ 毎月 ${d.getDate()}日 に自動でカレンダーへ反映されます（31日設定時は月末自動補正）`;
+      }
+    }
+
+    function renderModalExcludedDates() {
+      const wrap = document.getElementById('sExcludedWrap');
+      const list = document.getElementById('sExcludedList');
+      if (modalExcludedDates.length === 0) {
+        wrap.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = modalExcludedDates.map(ymd => `
+        <span class="chip" style="border-color:rgba(239,68,68,0.5);">
+          <span>${esc(ymd)}</span>
+          <button type="button" style="color:var(--gold-400); font-weight:900; margin-left:4px;" onclick="restoreExcludedDate('${ymd}')">↩️ 復活</button>
+        </span>
+      `).join('');
+    }
+
+    function restoreExcludedDate(ymd) {
+      modalExcludedDates = modalExcludedDates.filter(d => d !== ymd);
+      renderModalExcludedDates();
+      showToast(`↩️ ${ymd} の除外を解除しました（保存で確定）`);
+    }
+
+    function openExcludeConfirm(sid, scope, ymd) {
+      const ev = scope === 'personal'
+        ? state.personalSchedules.find(x => x.id === sid)
+        : state.sharedSchedules.find(x => x.id === sid);
+      if (!ev) return;
+      pendingExcludeCtx = { sid, scope, ymd };
+      document.getElementById('excludeConfirmMsg').textContent =
+        `繰り返し予定「${ev.content}」から、${ymd} の1回分だけを外しますか？`;
+      document.getElementById('excludeConfirmModal').classList.remove('hidden');
+    }
+    function closeExcludeConfirm() {
+      pendingExcludeCtx = null;
+      document.getElementById('excludeConfirmModal').classList.add('hidden');
+    }
+    async function confirmExcludeOccurrence() {
+      if (!pendingExcludeCtx) return;
+      const { sid, scope, ymd } = pendingExcludeCtx;
+      const u = currentUser();
+      const now = Date.now();
+      const list = scope === 'personal' ? state.personalSchedules : state.sharedSchedules;
+      const ev = list.find(x => x.id === sid);
+      if (!ev) { closeExcludeConfirm(); return; }
+
+      if (!Array.isArray(ev.excludedDates)) ev.excludedDates = [];
+      if (!ev.excludedDates.includes(ymd)) ev.excludedDates.push(ymd);
+      ev.updatedAt = now;
+      ev.updatedById = u.id;
+      ev.updatedByName = u.name;
+
+      await saveLocal();
+      if (scope === 'shared') {
+        lastKnownSchedMap[sid] = now;
+        await enqueueOrSend(`sharedSchedules/${sid}`, 'PUT', ev);
+      }
+      closeExcludeConfirm();
+      renderCalendarView();
+      showToast(`🚫 ${ymd} の予定を1回だけ除外しました。`);
+    }
+
     function toggleAllSchedMembers(checked) {
       document.querySelectorAll('.sched-member-chk').forEach(el => { el.checked = checked; });
     }
-
     function toggleSchedAllDay(isAll) {
       document.getElementById('sTimeInputs').classList.toggle('hidden', isAll);
     }
-
     function applyTimePreset(s, e = null) {
       if (s === 'allday') {
         document.getElementById('sAllDay').checked = true;
@@ -2212,7 +2499,6 @@
         if (e) document.getElementById('sEndTime').value = e;
       }
     }
-
     function syncModalSiteColorPreview() {
       const name = document.getElementById('sSiteName').value.trim();
       document.getElementById('sSiteColorPicker').value = getSiteColor(name);
@@ -2223,8 +2509,9 @@
       const content = document.getElementById('sContent').value.trim();
       if (!startDate || !content) { showToast('日付と予定内容を入力してください。', true); return; }
 
-      let endDate = document.getElementById('sEndDate').value || startDate;
+      let endDate = modalSchedRec === 'none' ? (document.getElementById('sEndDate').value || startDate) : startDate;
       if (endDate < startDate) endDate = startDate;
+      const recurrenceEndDate = modalSchedRec !== 'none' ? (document.getElementById('sRecEndDate').value || '') : '';
 
       const u = currentUser();
       const now = Date.now();
@@ -2247,6 +2534,9 @@
         sharedMembers,
         startDate,
         endDate,
+        recurrence: modalSchedRec,
+        recurrenceEndDate,
+        excludedDates: modalSchedRec !== 'none' ? [...modalExcludedDates] : [],
         allDay: document.getElementById('sAllDay').checked,
         startTime: document.getElementById('sStartTime').value,
         endTime: document.getElementById('sEndTime').value,
@@ -2262,7 +2552,6 @@
         updatedByName: u.name
       };
 
-      // 区分変更時の旧データ整理
       if (origScope === 'personal' && modalSchedScope === 'shared') {
         state.personalSchedules = state.personalSchedules.filter(x => x.id !== sid);
       } else if (origScope === 'shared' && modalSchedScope === 'personal' && isAdmin()) {
@@ -2296,8 +2585,7 @@
     }
 
     async function toggleScheduleComplete(sid, scope) {
-      const u = currentUser();
-      const now = Date.now();
+      const u = currentUser(), now = Date.now();
       if (scope === 'personal') {
         const ev = state.personalSchedules.find(x => x.id === sid);
         if (!ev) return;
@@ -2342,14 +2630,12 @@
       document.getElementById('siteColorsModal').classList.remove('hidden');
     }
     function closeSiteColorsModal() { document.getElementById('siteColorsModal').classList.add('hidden'); }
-
     function renderSiteColorList() {
       const names = getAllKnownSiteNames();
       document.getElementById('siteColorList').innerHTML = names.length === 0
         ? '<div style="font-size:0.8rem; color:var(--text-muted);">まだ現場が登録されていません。</div>'
         : names.map(name => {
           const col = getSiteColor(name);
-          const safeId = safeKey(name);
           return `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--navy-900); border-radius:9px; border-left:5px solid ${col};">
               <span style="font-weight:800; font-size:0.86rem;">${esc(name)}</span>
@@ -2358,67 +2644,59 @@
           `;
         }).join('');
     }
-
     async function addNewSiteColor() {
       const name = document.getElementById('newSiteColorName').value.trim();
       const hex = document.getElementById('newSiteColorHex').value;
       if (!name) { showToast('現場名を入力してください。', true); return; }
       await saveSiteColor(name, hex);
       document.getElementById('newSiteColorName').value = '';
-      renderSiteColorList();
-      renderCalendarView();
+      renderSiteColorList(); renderCalendarView();
       showToast(`🎨 「${name}」のカラーを登録・共有しました。`);
     }
-
     async function onChangeExistingSiteColor(name, hex) {
       await saveSiteColor(name, hex);
-      renderSiteColorList();
-      renderCalendarView();
+      renderSiteColorList(); renderCalendarView();
       showToast(`🎨 「${name}」のカラーを更新・共有しました。`);
     }
 
     /* --- 予定のLINE共有 --- */
-    function openSchedLineModal() {
-      buildSchedLineText();
-      document.getElementById('schedLineModal').classList.remove('hidden');
-    }
+    function openSchedLineModal() { buildSchedLineText(); document.getElementById('schedLineModal').classList.remove('hidden'); }
     function closeSchedLineModal() { document.getElementById('schedLineModal').classList.add('hidden'); }
     function buildSchedLineText() {
       const range = document.getElementById('schedLineRange').value;
       const events = getFilteredSchedules();
-      let target = [];
-      let header = '';
+      const lines = [];
+      let dates = [];
       if (range === 'day') {
-        target = events.filter(ev => eventOccursOnDate(ev, calState.selectedDate));
-        header = `【HIROタスク 予定表】${calState.selectedDate}`;
+        dates = [calState.selectedDate];
+        lines.push(`【HIROタスク 予定表】${calState.selectedDate}`, '');
+      } else if (range === 'week') {
+        for (let i = 0; i < 7; i++) dates.push(addDaysYMD(calState.selectedDate, i));
+        lines.push(`【HIROタスク 週間予定表】${dates[0]}〜${dates[6]}`, '');
       } else {
-        const ym = `${calState.year}-${String(calState.month + 1).padStart(2, '0')}`;
-        target = events.filter(ev => (ev.startDate || '').startsWith(ym) || (ev.endDate || '').startsWith(ym));
-        header = `【HIROタスク 月間予定表】${calState.year}年${calState.month + 1}月`;
+        const dim = new Date(calState.year, calState.month + 1, 0).getDate();
+        for (let d = 1; d <= dim; d++) dates.push(`${calState.year}-${String(calState.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        lines.push(`【HIROタスク 月間予定表】${calState.year}年${calState.month + 1}月`, '');
       }
-      const lines = [header, ''];
-      if (!target.length) lines.push('該当する予定はありません。');
-      else {
-        target.forEach(ev => {
+      let cnt = 0;
+      dates.forEach(ymd => {
+        events.filter(ev => eventOccursOnDate(ev, ymd)).forEach(ev => {
           const t = ev.allDay ? '終日' : `${ev.startTime || ''}${ev.endTime ? '〜' + ev.endTime : ''}`;
           const site = ev.siteName ? `[${ev.siteName}] ` : '';
-          lines.push(`・${ev.startDate} (${t}) ${site}${ev.content}${ev.completed ? ' ✅済' : ''}`);
+          const rec = (ev.recurrence && ev.recurrence !== 'none') ? '🔁' : '';
+          lines.push(`・${ymd} (${t}) ${rec}${site}${ev.content}${ev.completed ? ' ✅済' : ''}`);
           if (ev.memo) lines.push(`   └ ${ev.memo}`);
+          cnt++;
         });
-      }
+      });
+      if (cnt === 0) lines.push('該当する予定はありません。');
       document.getElementById('schedLineOutput').value = lines.join('\n');
     }
-    function copySchedLineText() {
-      const ta = document.getElementById('schedLineOutput');
-      ta.select(); document.execCommand('copy');
-      showToast('📋 予定テキストをコピーしました。');
-    }
-    function openSchedLineApp() {
-      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(document.getElementById('schedLineOutput').value)}`, '_blank');
-    }
+    function copySchedLineText() { const ta = document.getElementById('schedLineOutput'); ta.select(); document.execCommand('copy'); showToast('📋 予定テキストをコピーしました。'); }
+    function openSchedLineApp() { window.open(`https://line.me/R/msg/text/?${encodeURIComponent(document.getElementById('schedLineOutput').value)}`, '_blank'); }
 
     /* =========================================================================
-       7. ADMIN PANEL, PROJECTS & TASKS (EXISTING FULL FEATURES PRESERVED)
+       7. ADMIN PANEL, PROJECTS & TASKS (FULL FEATURES PRESERVED)
        ========================================================================= */
     function updateAdminBadge() {
       const pend = state.users.filter(u => u.status === 'pending').length;
@@ -2488,6 +2766,16 @@
       renderAdminUserList(); updateAdminBadge();
       showToast(`${u.name} さんのステータスを更新しました。`);
     }
+    async function changeAdminPin() {
+      const np = document.getElementById('newAdminPinInput').value.trim();
+      if (!/^\d{4}$/.test(np)) { showToast('4桁の数字で入力してください。', true); return; }
+      const h = await sha256(np);
+      state.adminPinHash = h;
+      await saveLocal();
+      await enqueueOrSend('meta/adminPinHash', 'PUT', h);
+      document.getElementById('newAdminPinInput').value = '';
+      showToast('🔑 管理PINを変更しました。');
+    }
     async function testCloudPing() {
       const res = await fbFetch('meta/ping', 'PUT', { at: Date.now() });
       showToast(res.ok ? '✅ Firebase Realtime Database 接続成功！' : '接続に失敗しました。', !res.ok);
@@ -2503,7 +2791,7 @@
         archived: false, ownerId: u.id, sharedMembers: [], updatedAt: now,
         tasks: [{
           id: 'task_' + now, title: '着工前現況写真の撮影・近隣挨拶', dueDate: offsetYMD(0),
-          assignee: u.name, phase: '着工前', priority: 'high', ball: '自社', kyTags: ['第三者災害'],
+          assignee: u.name, phase: '仮設', priority: 'high', ball: '自社', kyTags: ['第三者災害'],
           recurrence: 'none', remarks: '共用部・周辺道路の既存傷を記録する。', photos: [],
           subtasks: [{ text: 'エントランス撮影', done: true }, { text: '工程表掲示', done: false }],
           completed: false, createdAt: now, updatedAt: now,
@@ -2526,6 +2814,7 @@
       document.getElementById('projectModalTitle').textContent = proj ? '⚙ 工事設定・共有メンバー編集' : '🏗 新規工事作成・共有メンバー選択';
       document.getElementById('editProjId').value = proj ? proj.id : '';
       document.getElementById('pName').value = proj ? proj.name : '';
+      document.getElementById('pColor').value = proj ? getSiteColor(proj.name) : SITE_COLOR_PALETTE[state.projects.length % SITE_COLOR_PALETTE.length];
       document.getElementById('pClient').value = proj ? (proj.client || '') : '';
       document.getElementById('pMemo').value = proj ? (proj.siteMemo || '') : '';
       document.getElementById('btnDelProj').classList.toggle('hidden', !proj);
@@ -2550,6 +2839,7 @@
       e.preventDefault(); if (!isAdmin()) return;
       const pid = document.getElementById('editProjId').value;
       const name = document.getElementById('pName').value.trim(); if (!name) return;
+      const colorHex = document.getElementById('pColor').value;
       const client = document.getElementById('pClient').value.trim();
       const siteMemo = document.getElementById('pMemo').value.trim();
       const sharedMembers = Array.from(document.querySelectorAll('.proj-member-chk:checked')).map(el => el.value);
@@ -2562,11 +2852,12 @@
         target = { id: 'proj_' + now, name, client, siteMemo, archived: false, ownerId: u.id, sharedMembers, updatedAt: now, tasks: [] };
         state.projects.unshift(target); state.selectedProjectId = target.id;
       }
+      await saveSiteColor(name, colorHex);
       await saveLocal();
       const { tasks, ...meta } = target;
       await enqueueOrSend(`sharedProjects/${target.id}/meta`, 'PUT', meta);
       closeProjectModal(); renderApp();
-      showToast(`工事「${name}」を保存しました。`);
+      showToast(`工事「${name}」と現場カラーを保存しました。`);
     }
 
     async function toggleArchiveProject() {
@@ -2610,7 +2901,6 @@
       if (t?.completed && t?.completedByName) lines.push(`完了: ${t.completedByName}`);
       document.getElementById('tAuditInfo').textContent = lines.join(' ／ ');
 
-      // 厳格な削除権限：社長（管理者）のみ
       document.getElementById('btnDeleteTaskModal').classList.toggle('hidden', !(t && isAdmin()));
 
       draftKySet = new Set(t?.kyTags || []);
@@ -2812,9 +3102,9 @@
       const newPage = pn => {
         canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; ctx = canvas.getContext('2d');
         ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#0B1628'; ctx.fillRect(0, 0, W, 148);
+        ctx.fillStyle = '#0B1426'; ctx.fillRect(0, 0, W, 148);
         ctx.fillStyle = '#D4AF37'; ctx.fillRect(0, 142, W, 6);
-        ctx.fillStyle = '#F3D36B'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('HIRO TASUKU 施工管理タスク一覧表', M, 50);
+        ctx.fillStyle = '#F3D57A'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('HIRO TASUKU 施工管理タスク一覧表', M, 50);
         ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(proj.name.slice(0, 32), M, 98);
         ctx.fillStyle = '#CBD5E1'; ctx.font = '20px sans-serif';
         ctx.fillText(`出力日: ${offsetYMD(0)}  ／  作成者: ${currentUser()?.name || '-'}  ／  件数: ${tasks.length}件`, M, 130);
@@ -2832,7 +3122,7 @@
         ctx.fillStyle = t.completed ? '#F8FAFC' : al === 'red' ? '#FEF2F2' : al === 'orange' ? '#FFF7ED' : '#FFFFFF';
         ctx.fillRect(M, y, W - M * 2, ch);
         ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2; ctx.strokeRect(M, y, W - M * 2, ch);
-        ctx.fillStyle = t.completed ? '#94A3B8' : al === 'red' ? '#EF4444' : al === 'orange' ? '#F97316' : al === 'gold' ? '#D4AF37' : '#0B1628';
+        ctx.fillStyle = t.completed ? '#94A3B8' : al === 'red' ? '#EF4444' : al === 'orange' ? '#F97316' : al === 'gold' ? '#D4AF37' : '#0B1426';
         ctx.fillRect(M, y, 10, ch);
         ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#0F172A';
         ctx.fillText(`${t.completed ? '✅完了' : (t.dueDate || '期限なし')}  [${t.phase}]  ${PRIO_MAP[t.priority || 'medium'].label}  ボール:${t.ball}  担当:${t.assignee}`, M + 22, y + 34);
@@ -2992,7 +3282,6 @@
     }
     function fmtDateTime(ts) { if (!ts) return ''; const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 
-    // 3段階期限アラート（期限切れ: red / 本日: orange / 3日以内: gold）
     function getAlertLevel(t) {
       if (t.completed || !t.dueDate) return 'normal';
       const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -3048,7 +3337,7 @@
       const visible = state.projects.filter(p => state.showArchived || !p.archived);
       document.getElementById('projectChips').innerHTML = !visible.length
         ? '<div style="font-size:0.84rem; color:var(--text-muted);">共有された工事がありません。</div>'
-        : visible.map(p => `<button type="button" class="project-chip ${p.id === state.selectedProjectId ? 'active' : ''}" onclick="selectProject('${p.id}')"><span>${p.archived ? '📦' : (p.sharedMembers || []).length ? '👥' : '🏗'} ${esc(p.name)}</span><span class="cnt">残${(p.tasks || []).filter(t => !t.completed).length}</span></button>`).join('');
+        : visible.map(p => `<button type="button" class="project-chip ${p.id === state.selectedProjectId ? 'active' : ''}" onclick="selectProject('${p.id}')"><span class="color-dot" style="background:${getSiteColor(p.name)};"></span><span>${p.archived ? '📦' : (p.sharedMembers || []).length ? '👥' : '🏗'} ${esc(p.name)}</span><span class="cnt">残${(p.tasks || []).filter(t => !t.completed).length}</span></button>`).join('');
 
       const cur = getSelectedProject(), infoEl = document.getElementById('projectHeaderInfo');
       if (!cur) { infoEl.innerHTML = ''; return; }
@@ -3156,11 +3445,11 @@
       try {
         const c = document.createElement('canvas'); c.width = 128; c.height = 128;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#0B1628'; ctx.fillRect(0, 0, 128, 128);
+        ctx.fillStyle = '#0B1426'; ctx.fillRect(0, 0, 128, 128);
         ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 6; ctx.strokeRect(6, 6, 116, 116);
-        ctx.strokeStyle = '#F3D36B'; ctx.lineWidth = 2; ctx.strokeRect(14, 14, 100, 100);
+        ctx.strokeStyle = '#F3D57A'; ctx.lineWidth = 2; ctx.strokeRect(14, 14, 100, 100);
         ctx.font = '48px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📝', 64, 72);
-        ctx.fillStyle = '#F3D36B'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('HIRO TASUKU', 64, 104);
+        ctx.fillStyle = '#F3D57A'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('HIRO TASUKU', 64, 104);
         document.getElementById('dynamicFavicon').href = c.toDataURL('image/png');
       } catch (e) {}
     }
@@ -3176,7 +3465,7 @@
       generateDynamicFavicon();
       try {
         const iconUrl = new URL('icon.png', window.location.href).href;
-        const mf = { name: 'HIROタスク', short_name: 'HIROタスク', start_url: './', display: 'standalone', background_color: '#0B1628', theme_color: '#0B1628', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
+        const mf = { name: 'HIROタスク', short_name: 'HIROタスク', start_url: './', display: 'standalone', background_color: '#0B1426', theme_color: '#0B1426', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
         document.getElementById('dynamicManifest').href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }));
       } catch (e) {}
 
