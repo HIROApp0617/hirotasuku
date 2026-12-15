@@ -1,10 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'hirotasuku-cache-v5.0.0';
+const CACHE_NAME = 'hirotasuku-cache-v5.1.1';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './icon.png'
+  './icon.png',
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {

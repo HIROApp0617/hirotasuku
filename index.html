@@ -10,6 +10,7 @@
 <title>HIROtasuku｜施工管理タスク＆予定表</title>
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="icon" type="image/png" href="./icon.png">
+<link rel="manifest" href="./manifest.json">
 <style>
 :root{
   --navy-950:#070d1a;
@@ -809,6 +810,7 @@ button{cursor:pointer;border:none;background:none;}
         <div class="toolbar-row" style="margin-bottom:0;">
           <select id="filterPhaseSelect" class="select" style="flex:1 1 130px;padding:7px 10px;font-size:0.82rem;" onchange="renderTasks()">
             <option value="">工程：すべて</option>
+            <option value="着工前">着工前</option>
             <option value="事前調査">事前調査</option>
             <option value="仮設・足場">仮設・足場</option>
             <option value="躯体補修">躯体補修</option>
@@ -822,6 +824,7 @@ button{cursor:pointer;border:none;background:none;}
           <select id="filterBallSelect" class="select" style="flex:1 1 130px;padding:7px 10px;font-size:0.82rem;" onchange="renderTasks()">
             <option value="">ボール：すべて</option>
             <option value="自社">自社</option>
+            <option value="元請">元請</option>
             <option value="協力業者">協力業者</option>
             <option value="施主・UR">施主・UR</option>
             <option value="設計・監理">設計・監理</option>
@@ -1142,6 +1145,7 @@ button{cursor:pointer;border:none;background:none;}
           <label for="taskPhaseSelect">工程フェーズ</label>
           <select id="taskPhaseSelect" class="select">
             <option value="">指定なし</option>
+            <option value="着工前">着工前</option>
             <option value="事前調査">事前調査</option>
             <option value="仮設・足場">仮設・足場</option>
             <option value="躯体補修">躯体補修</option>
@@ -1157,6 +1161,7 @@ button{cursor:pointer;border:none;background:none;}
           <label for="taskBallSelect">ボール（待ち先）</label>
           <select id="taskBallSelect" class="select">
             <option value="自社">自社</option>
+            <option value="元請">元請</option>
             <option value="協力業者">協力業者</option>
             <option value="施主・UR">施主・UR</option>
             <option value="設計・監理">設計・監理</option>
@@ -1484,7 +1489,15 @@ button{cursor:pointer;border:none;background:none;}
           <button type="button" id="toggleLargeModeBtn" class="btn btn-ghost btn-sm" onclick="toggleLargeMode()">🔍 シンプル拡大表示：OFF</button>
           <button type="button" id="toggleArchivedBtn" class="btn btn-ghost btn-sm" onclick="toggleShowArchived()">📦 完了工事を表示：OFF</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="manualFullSync()">🔄 今すぐクラウド再同期</button>
+          <button type="button" class="btn btn-navy btn-sm" onclick="runDataDiagnostic()">🩺 クラウド構造診断</button>
         </div>
+      </div>
+
+      <!-- Diagnostic Output -->
+      <div id="diagResultBox" class="panel hidden" style="background:var(--navy-950);border-color:var(--info);">
+        <div class="panel-title" style="margin-bottom:6px;">🩺 データ構造診断結果</div>
+        <textarea id="diagOutputText" class="textarea" rows="6" readonly style="font-size:0.76rem;font-family:monospace;"></textarea>
+        <button type="button" class="btn btn-ghost btn-xs" style="margin-top:6px;" onclick="copyDiagText()">📋 診断結果をコピー</button>
       </div>
 
       <!-- Backup / Restore -->
@@ -1518,7 +1531,7 @@ button{cursor:pointer;border:none;background:none;}
 'use strict';
 
 /* ==================== CONSTANTS & CONFIG ==================== */
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.1.0';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCCtmwcLrajgCNh_AyiqV6062MPrBg1lTM",
   authDomain: "hirotasuku-f6d4d.firebaseapp.com",
@@ -2306,8 +2319,10 @@ async function handleOwnerPinAuth() {
 }
 
 async function completeUserSession(userObj, isFreshLogin) {
-  if (isFreshLogin) {
-    // Clear any previous user's local cache before restoring new uid
+  const prevSavedUid = localStorage.getItem(LS_KEYS.UID);
+  const isDifferentUser = Boolean(prevSavedUid && prevSavedUid !== userObj.uid);
+  if (isFreshLogin && isDifferentUser) {
+    // Clear previous user's local cache only when switching to a different account
     await idbClearAll();
     state.projects = {};
     state.schedules = {};
@@ -2836,9 +2851,8 @@ async function enterMainApp(isFreshLogin) {
   const savedProj = localStorage.getItem(LS_KEYS.CURRENT_PROJ);
   if (savedProj) state.currentProjectId = savedProj;
 
-  if (!isFreshLogin) {
-    await loadLocalCache();
-  }
+  await loadLocalCache();
+  await recoverLegacyLocalData();
   initStaticUiControls();
   switchAppMode(state.appMode, true);
   renderAll();
@@ -2882,6 +2896,264 @@ function pickColorSwatch(wrapId, inputId, hex) {
   }
 }
 
+/* ==================== LEGACY COMPATIBILITY & NORMALIZERS ==================== */
+function normalizeDateField(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (m) {
+    return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  }
+  return s.slice(0, 10);
+}
+
+function normalizeExcludedDates(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.map(normalizeDateField).filter(Boolean);
+  if (typeof raw === 'object') {
+    return Object.keys(raw).filter(k => Boolean(raw[k])).map(normalizeDateField).filter(Boolean);
+  }
+  return [];
+}
+
+function extractColorValue(v) {
+  if (!v) return '';
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object') return v.color || v.hex || v.value || '';
+  return '';
+}
+
+function normalizeTaskNode(tid, raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const t = Object.assign({}, raw);
+  t.id = t.id || tid;
+  t.title = t.title || t.text || t.name || t.content || '（無題タスク）';
+  t.due = normalizeDateField(t.due || t.dueDate || t.deadline || '');
+  const rawPrio = String(t.prio || t.priority || 'mid').toLowerCase();
+  if (rawPrio === 'high' || rawPrio === '高' || rawPrio === 'urgent') t.prio = 'high';
+  else if (rawPrio === 'low' || rawPrio === '低') t.prio = 'low';
+  else t.prio = 'mid';
+  t.phase = t.phase || t.stage || t.process || '';
+  t.ball = t.ball || t.waitingOn || t.ownerBall || '';
+  t.assignee = t.assignee || t.pic || t.staff || '';
+  t.memo = t.memo || t.note || t.notes || t.description || '';
+  t.done = Boolean(t.done || t.completed || t.isDone);
+  t.ky = Array.isArray(t.ky) ? t.ky : (Array.isArray(t.kyTags) ? t.kyTags : []);
+  t.photos = Array.isArray(t.photos) ? t.photos : (Array.isArray(t.images) ? t.images : []);
+  t.subtasks = Array.isArray(t.subtasks) ? t.subtasks : (Array.isArray(t.checklist) ? t.checklist : []);
+  t.createdByName = t.createdByName || t.creatorName || t.authorName || t.createdBy || '';
+  t.updatedByName = t.updatedByName || t.updaterName || '';
+  t.doneByName = t.doneByName || t.completedByName || '';
+  return t;
+}
+
+function normalizeProjectNode(pid, raw, basePath) {
+  if (!raw || typeof raw !== 'object') return null;
+  const meta = (raw.meta && typeof raw.meta === 'object') ? raw.meta : ((raw.info && typeof raw.info === 'object') ? raw.info : {});
+  const name = raw.name || meta.name || raw.title || meta.title || raw.projectName || meta.projectName || raw.siteName || meta.siteName || raw.label || meta.label || '';
+  const mergedMembers = [];
+  [
+    raw.members, meta.members,
+    raw.sharedMembers, meta.sharedMembers,
+    raw.memberIds, meta.memberIds,
+    raw.allowedUids, meta.allowedUids,
+    raw.sharedWith, meta.sharedWith,
+    raw.memberUids, meta.memberUids
+  ].forEach((src) => {
+    normalizeMembers(src).forEach((u) => {
+      if (mergedMembers.indexOf(u) < 0) mergedMembers.push(u);
+    });
+  });
+
+  const rawTasks = (raw.tasks && typeof raw.tasks === 'object') ? raw.tasks : ((raw.items && typeof raw.items === 'object') ? raw.items : {});
+  const tasks = {};
+  Object.keys(rawTasks).forEach((tid) => {
+    const nt = normalizeTaskNode(tid, rawTasks[tid]);
+    if (nt) tasks[tid] = nt;
+  });
+
+  const color = extractColorValue(raw.color || meta.color || raw.siteColor || meta.siteColor) || '';
+  return Object.assign({}, raw, {
+    id: pid,
+    name: name || ('工事 ' + pid.slice(-4)),
+    color: color,
+    members: mergedMembers,
+    archived: Boolean(raw.archived || meta.archived),
+    createdBy: raw.createdBy || meta.createdBy || raw.createdByUid || meta.createdByUid || raw.ownerUid || meta.ownerUid || raw.ownerId || meta.ownerId || '',
+    createdByName: raw.createdByName || meta.createdByName || '',
+    createdAt: raw.createdAt || meta.createdAt || 0,
+    updatedAt: raw.updatedAt || meta.updatedAt || 0,
+    tasks: tasks,
+    _hasMeta: Boolean(raw.meta && typeof raw.meta === 'object'),
+    _fbBase: basePath || '/sharedProjects'
+  });
+}
+
+function normalizeScheduleNode(sid, raw, fbPath, defaultScope) {
+  if (!raw || typeof raw !== 'object') return null;
+  const meta = (raw.meta && typeof raw.meta === 'object') ? raw.meta : {};
+  const date = normalizeDateField(
+    raw.date || raw.startDate || raw.day || raw.ymd || raw.targetDate || raw.start ||
+    meta.date || meta.startDate || ''
+  );
+  if (!date) return null;
+  const endDate = normalizeDateField(raw.endDate || raw.toDate || raw.end || meta.endDate || '');
+  const siteName = raw.siteName || raw.site || raw.projectName || raw.project || raw.genba || raw.fieldName || meta.siteName || meta.site || '';
+  const title = raw.title || raw.content || raw.text || raw.detail || raw.summary || raw.name || meta.title || meta.content || siteName || '予定';
+
+  let startTime = raw.startTime || raw.timeStart || raw.fromTime || meta.startTime || '';
+  let endTime = raw.endTime || raw.timeEnd || raw.toTime || meta.endTime || '';
+  if (!startTime && typeof raw.time === 'string' && raw.time.trim()) {
+    const parts = raw.time.split(/[~〜\-－]/);
+    startTime = (parts[0] || '').trim();
+    if (parts[1] && !endTime) endTime = parts[1].trim();
+  }
+
+  const mergedMembers = [];
+  [
+    raw.members, meta.members,
+    raw.sharedMembers, meta.sharedMembers,
+    raw.sharedWith, meta.sharedWith,
+    raw.memberIds, meta.memberIds,
+    raw.allowedUids, meta.allowedUids
+  ].forEach((src) => {
+    normalizeMembers(src).forEach((u) => {
+      if (mergedMembers.indexOf(u) < 0) mergedMembers.push(u);
+    });
+  });
+
+  const rawScope = String(raw.scope || meta.scope || raw.type || meta.type || raw.mode || meta.mode || '').toLowerCase();
+  let scope = defaultScope || 'shared';
+  if (rawScope === 'personal' || rawScope === 'private' || rawScope === 'self' || rawScope === '個人') scope = 'personal';
+  else if (rawScope === 'shared' || rawScope === 'group' || rawScope === 'multi' || rawScope === 'team' || rawScope === '共有' || rawScope === '複数') scope = 'shared';
+  else if (raw.isShared === true || raw.shared === true || meta.isShared === true || mergedMembers.length > 0) scope = 'shared';
+  else if (raw.isShared === false || raw.shared === false || meta.isShared === false) scope = 'personal';
+
+  const rawRep = String(raw.repeat || meta.repeat || raw.recurrence || meta.recurrence || 'none').toLowerCase();
+  let repeat = 'none';
+  if (rawRep === 'weekly' || rawRep === 'week' || rawRep === '毎週') repeat = 'weekly';
+  else if (rawRep === 'monthly' || rawRep === 'month' || rawRep === '毎月') repeat = 'monthly';
+
+  const excludedDates = normalizeExcludedDates(raw.excludedDates || meta.excludedDates || raw.excludes || raw.skipDates);
+  const color = extractColorValue(raw.color || meta.color || raw.siteColor || meta.siteColor) || '';
+
+  return Object.assign({}, raw, {
+    id: sid,
+    date: date,
+    endDate: endDate,
+    siteName: siteName,
+    title: title,
+    startTime: startTime,
+    endTime: endTime,
+    color: color,
+    scope: scope,
+    members: mergedMembers,
+    repeat: repeat,
+    repeatUntil: normalizeDateField(raw.repeatUntil || meta.repeatUntil || raw.until || raw.repeatEndDate || ''),
+    excludedDates: excludedDates,
+    memo: raw.memo || meta.memo || raw.note || raw.notes || raw.description || '',
+    createdBy: raw.createdBy || meta.createdBy || raw.createdByUid || meta.createdByUid || raw.ownerUid || meta.ownerUid || raw.ownerId || meta.ownerId || raw.uid || '',
+    createdByName: raw.createdByName || meta.createdByName || '',
+    createdAt: raw.createdAt || meta.createdAt || 0,
+    updatedAt: raw.updatedAt || meta.updatedAt || 0,
+    _fbPath: fbPath || ('/sharedSchedules/' + sid)
+  });
+}
+
+function collectSchedulesFromCollection(obj, basePath, defaultScope, outMap) {
+  if (!obj || typeof obj !== 'object') return;
+  const entries = Array.isArray(obj)
+    ? obj.map((v, idx) => [(v && v.id) ? v.id : ('arr_' + idx), v])
+    : Object.keys(obj).map(k => [k, obj[k]]);
+  entries.forEach(([k, v]) => {
+    if (!v || typeof v !== 'object') return;
+    const direct = normalizeScheduleNode(k, v, basePath + '/' + k, defaultScope);
+    if (direct) {
+      outMap[direct.id] = direct;
+    } else {
+      Object.keys(v).forEach((subKey) => {
+        const subVal = v[subKey];
+        if (subVal && typeof subVal === 'object') {
+          const nested = normalizeScheduleNode(subKey, subVal, basePath + '/' + k + '/' + subKey, defaultScope);
+          if (nested) {
+            if (!nested.createdBy && k === state.uid) nested.createdBy = state.uid;
+            outMap[nested.id] = nested;
+          }
+        }
+      });
+    }
+  });
+}
+
+async function recoverLegacyLocalData() {
+  const recoveredSchedules = {};
+  if (state.idb && state.idb.objectStoreNames) {
+    const storeNames = Array.from(state.idb.objectStoreNames);
+    for (const stName of storeNames) {
+      try {
+        const rows = await new Promise((resolve) => {
+          const tx = state.idb.transaction(stName, 'readonly');
+          const store = tx.objectStore(stName);
+          const list = [];
+          const req = store.openCursor();
+          req.onsuccess = (ev) => {
+            const cur = ev.target.result;
+            if (cur) {
+              list.push({ key: String(cur.key), val: cur.value });
+              cur.continue();
+            } else {
+              resolve(list);
+            }
+          };
+          req.onerror = () => resolve(list);
+        });
+        rows.forEach(({ key, val }) => {
+          if (!val || typeof val !== 'object') return;
+          const kl = key.toLowerCase();
+          const sl = stName.toLowerCase();
+          if (sl.indexOf('sched') >= 0 || sl.indexOf('cal') >= 0 || sl.indexOf('event') >= 0) {
+            const sc = normalizeScheduleNode(val.id || key, val, '/sharedSchedules/' + (val.id || key), 'personal');
+            if (sc) { sc._fromLocal = true; recoveredSchedules[sc.id] = sc; }
+          } else if (kl.indexOf('sched') >= 0 || kl.indexOf('cal') >= 0 || kl.indexOf('event') >= 0) {
+            collectSchedulesFromCollection(val, '/sharedSchedules', 'personal', recoveredSchedules);
+          }
+        });
+      } catch (e) {}
+    }
+  }
+
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      const kl = k.toLowerCase();
+      if (kl.indexOf('sched') >= 0 || kl.indexOf('cal') >= 0 || kl.indexOf('event') >= 0 || kl.indexOf('yotei') >= 0) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          collectSchedulesFromCollection(parsed, '/sharedSchedules', 'personal', recoveredSchedules);
+        } catch (e) {}
+      }
+    }
+  } catch (e) {}
+
+  Object.keys(recoveredSchedules).forEach((sid) => {
+    if (!state.schedules[sid]) {
+      recoveredSchedules[sid]._fromLocal = true;
+      state.schedules[sid] = recoveredSchedules[sid];
+    }
+  });
+}
+
+async function fbGetShallowRoot() {
+  try {
+    const res = await fetch(DB_BASE + '/.json?shallow=true');
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
 async function pullAllFromCloud(showNotice) {
   if (!navigator.onLine || !state.uid) {
     updateSyncPill('offline');
@@ -2892,11 +3164,34 @@ async function pullAllFromCloud(showNotice) {
   updateSyncPill('syncing');
   try {
     await flushSyncQueue();
-    const [users, projects, schedules, siteColors] = await Promise.all([
+    const rootShallow = await fbGetShallowRoot();
+    const rootKeys = (rootShallow && typeof rootShallow === 'object') ? Object.keys(rootShallow) : [];
+    state.lastRootKeys = rootKeys;
+
+    const projectPaths = ['/sharedProjects'];
+    if (rootKeys.indexOf('projects') >= 0) projectPaths.push('/projects');
+
+    const schedulePathCandidates = new Set(['/sharedSchedules']);
+    ['schedules', 'events', 'calendar', 'calendarEvents', 'personalSchedules', 'userSchedules', 'sharedEvents', 'sharedCalendar'].forEach((k) => {
+      if (rootKeys.indexOf(k) >= 0) schedulePathCandidates.add('/' + k);
+    });
+    rootKeys.forEach((k) => {
+      const kl = k.toLowerCase();
+      if (kl.indexOf('sched') >= 0 || kl.indexOf('cal') >= 0 || kl.indexOf('event') >= 0 || kl.indexOf('yotei') >= 0) {
+        schedulePathCandidates.add('/' + k);
+      }
+    });
+    const schedulePaths = Array.from(schedulePathCandidates);
+    state.discoveredSchedulePaths = schedulePaths;
+
+    const colorPaths = ['/siteColors'];
+    if (rootKeys.indexOf('colors') >= 0) colorPaths.push('/colors');
+
+    const [users, projResults, schedResults, colorResults] = await Promise.all([
       fbGet('/users').catch(() => null),
-      fbGet('/sharedProjects').catch(() => null),
-      fbGet('/sharedSchedules').catch(() => null),
-      fbGet('/siteColors').catch(() => null)
+      Promise.all(projectPaths.map(p => fbGet(p).then(d => ({ path: p, data: d })).catch(() => ({ path: p, data: null })))),
+      Promise.all(schedulePaths.map(p => fbGet(p).then(d => ({ path: p, data: d })).catch(() => ({ path: p, data: null })))),
+      Promise.all(colorPaths.map(p => fbGet(p).then(d => ({ path: p, data: d })).catch(() => ({ path: p, data: null }))))
     ]);
 
     if (users && typeof users === 'object') {
@@ -2916,41 +3211,54 @@ async function pullAllFromCloud(showNotice) {
       }
     }
 
-    if (projects && typeof projects === 'object') {
-      // Merge cloud projects while keeping local-only private projects if any
-      const merged = {};
-      Object.keys(state.projects).forEach((pid) => {
-        const lp = state.projects[pid];
-        if (lp && lp.localOnly) merged[pid] = lp;
-      });
-      Object.keys(projects).forEach((pid) => {
-        if (projects[pid] && typeof projects[pid] === 'object') {
-          merged[pid] = Object.assign({ id: pid }, projects[pid]);
-          if (!merged[pid].tasks || typeof merged[pid].tasks !== 'object') merged[pid].tasks = {};
-        }
-      });
-      state.projects = merged;
-    }
+    colorResults.forEach(({ data }) => {
+      if (data && typeof data === 'object') {
+        Object.keys(data).forEach((k) => {
+          const hex = extractColorValue(data[k]);
+          if (hex) state.siteColors[k] = hex;
+        });
+      }
+    });
 
-    if (schedules && typeof schedules === 'object') {
-      const mergedS = {};
-      Object.keys(state.schedules).forEach((sid) => {
-        const ls = state.schedules[sid];
-        if (ls && ls.scope === 'personal' && ls.createdBy === state.uid && ls.localOnly) {
-          mergedS[sid] = ls;
-        }
-      });
-      Object.keys(schedules).forEach((sid) => {
-        if (schedules[sid] && typeof schedules[sid] === 'object') {
-          mergedS[sid] = Object.assign({ id: sid }, schedules[sid]);
-        }
-      });
-      state.schedules = mergedS;
-    }
+    const mergedProjects = {};
+    Object.keys(state.projects).forEach((pid) => {
+      const lp = state.projects[pid];
+      if (lp && lp.localOnly) mergedProjects[pid] = lp;
+    });
+    let gotAnyCloudProjects = false;
+    projResults.forEach(({ path, data }) => {
+      if (data && typeof data === 'object') {
+        gotAnyCloudProjects = true;
+        Object.keys(data).forEach((pid) => {
+          const np = normalizeProjectNode(pid, data[pid], path);
+          if (np) mergedProjects[pid] = np;
+        });
+      }
+    });
+    if (gotAnyCloudProjects) state.projects = mergedProjects;
 
-    if (siteColors && typeof siteColors === 'object') {
-      state.siteColors = Object.assign({}, state.siteColors, siteColors);
+    const mergedSchedules = {};
+    Object.keys(state.schedules).forEach((sid) => {
+      const ls = state.schedules[sid];
+      if (ls && (ls._fromLocal || (ls.scope === 'personal' && ls.localOnly))) {
+        mergedSchedules[sid] = ls;
+      }
+    });
+    schedResults.forEach(({ path, data }) => {
+      if (data && typeof data === 'object') {
+        const defScope = (path.toLowerCase().indexOf('personal') >= 0 || path.toLowerCase().indexOf('user') >= 0) ? 'personal' : 'shared';
+        collectSchedulesFromCollection(data, path, defScope, mergedSchedules);
+      }
+    });
+    if (state.user && state.user.schedules && typeof state.user.schedules === 'object') {
+      collectSchedulesFromCollection(state.user.schedules, '/users/' + state.uid + '/schedules', 'personal', mergedSchedules);
     }
+    if (state.user && state.user.events && typeof state.user.events === 'object') {
+      collectSchedulesFromCollection(state.user.events, '/users/' + state.uid + '/events', 'personal', mergedSchedules);
+    }
+    state.schedules = mergedSchedules;
+
+    await recoverLegacyLocalData();
 
     await saveLocalCache();
     updateAccountHeaderIndicators();
@@ -2964,13 +3272,45 @@ async function pullAllFromCloud(showNotice) {
   }
 }
 
+async function runDataDiagnostic() {
+  const box = $('diagResultBox');
+  const out = $('diagOutputText');
+  if (!box || !out) return;
+  box.classList.remove('hidden');
+  out.value = '診断中...';
+  try {
+    const shallow = await fbGetShallowRoot();
+    const rootKeys = shallow ? Object.keys(shallow) : [];
+    const projs = Object.values(state.projects || {});
+    const scheds = Object.values(state.schedules || {});
+    const visScheds = scheds.filter(canUserSeeSchedule);
+    const lines = [
+      'App Version: ' + APP_VERSION,
+      'UID: ' + (state.uid || 'none') + ' (admin=' + isAdminUser() + ')',
+      'Firebase Root Keys: ' + (rootKeys.length ? rootKeys.join(', ') : '(取得不可/空)'),
+      'Projects Loaded: ' + projs.length + '件 -> ' + projs.map(p => (p.name || '?') + '(tasks:' + Object.keys(p.tasks || {}).length + ', mem:' + normalizeMembers(p.members).length + ', hasMeta:' + Boolean(p._hasMeta) + ')').join(' / '),
+      'Schedules Discovered Paths: ' + (state.discoveredSchedulePaths || []).join(', '),
+      'Schedules Total: ' + scheds.length + '件 (表示対象: ' + visScheds.length + '件)',
+      'SiteColors Count: ' + Object.keys(state.siteColors || {}).length + '件'
+    ];
+    out.value = lines.join('\n');
+  } catch (e) {
+    out.value = '診断エラー: ' + (e && e.message ? e.message : String(e));
+  }
+}
+
+function copyDiagText() {
+  const txt = $('diagOutputText').value;
+  if (txt) copyTextToClipboard(txt, '診断結果をコピーしました');
+}
+
 function startRealtimeSync() {
   stopRealtimeSync();
   if (!state.uid) return;
 
   // 1. SSE streams for projects & schedules
   if (typeof EventSource !== 'undefined' && navigator.onLine) {
-    ['/sharedProjects', '/sharedSchedules', '/siteColors'].forEach((path) => {
+    Array.from(new Set(['/sharedProjects', '/sharedSchedules', '/siteColors'].concat(state.discoveredSchedulePaths || []))).forEach((path) => {
       try {
         const es = new EventSource(DB_BASE + path + '.json');
         let initialized = false;
@@ -3010,7 +3350,7 @@ async function handleSseUpdate(basePath, payload) {
       const action = data.done ? 'を完了しました' : 'を更新しました';
       showToast('🔔 ' + actor + 'さんが「' + (data.title || 'タスク') + '」' + action, 3600);
     }
-  } else if (basePath === '/sharedSchedules') {
+  } else if (basePath === '/sharedSchedules' || basePath.toLowerCase().indexOf('sched') >= 0 || basePath.toLowerCase().indexOf('cal') >= 0 || basePath.toLowerCase().indexOf('event') >= 0) {
     await pullAllFromCloud(false);
     if (data && typeof data === 'object' && data.updatedByUid && data.updatedByUid !== state.uid && canUserSeeSchedule(data)) {
       showToast('📅 ' + (data.updatedByName || 'メンバー') + 'さんが予定を更新しました', 3000);
@@ -3047,11 +3387,13 @@ function getVisibleProjects(includeArchived) {
 function canUserSeeSchedule(sc) {
   if (!sc) return false;
   if (sc.scope === 'personal') {
+    if (!sc.createdBy) return Boolean(sc._fromLocal || isAdminUser());
     return sc.createdBy === state.uid;
   }
   if (isAdminUser()) return true;
-  if (sc.createdBy === state.uid) return true;
+  if (!sc.createdBy || sc.createdBy === state.uid) return true;
   const members = normalizeMembers(sc.members);
+  if (members.length === 0) return true;
   return members.indexOf(state.uid) >= 0;
 }
 
@@ -3188,8 +3530,9 @@ async function saveProjectModal() {
   await saveSiteColor(name, color);
   await saveLocalCache();
 
-  // Save metadata without clobbering concurrent tasks
-  const metaPatch = {
+  // Save metadata to BOTH top-level and /meta without clobbering concurrent tasks
+  const fbBase = projObj._fbBase || '/sharedProjects';
+  const metaObj = {
     id: pid,
     name: projObj.name,
     color: projObj.color,
@@ -3201,7 +3544,8 @@ async function saveProjectModal() {
     updatedAt: projObj.updatedAt,
     updatedByUid: state.uid
   };
-  await queueOrSendFb('PATCH', '/sharedProjects/' + pid, metaPatch);
+  const topPatch = Object.assign({}, metaObj, { meta: metaObj });
+  await queueOrSendFb('PATCH', fbBase + '/' + pid, topPatch);
 
   closeModal('projectModal');
   renderAll();
@@ -3217,7 +3561,7 @@ async function deleteEditingProject() {
   delete state.projects[pid];
   if (state.currentProjectId === pid) state.currentProjectId = null;
   await saveLocalCache();
-  await queueOrSendFb('DELETE', '/sharedProjects/' + pid);
+  await queueOrSendFb('DELETE', (proj._fbBase || '/sharedProjects') + '/' + pid);
   closeModal('projectModal');
   renderAll();
   showToast('工事を削除しました');
@@ -3546,8 +3890,22 @@ function openTaskModal(tid, pid) {
   $('taskTitleInput').value = task ? (task.title || '') : '';
   $('taskDueInput').value = task ? (task.due || '') : '';
   $('taskPrioSelect').value = task ? (task.prio || 'mid') : 'mid';
-  $('taskPhaseSelect').value = task ? (task.phase || '') : '';
-  $('taskBallSelect').value = task ? (task.ball || '自社') : '自社';
+  const phSel = $('taskPhaseSelect');
+  const phVal = task ? (task.phase || '') : '';
+  if (phVal && !Array.from(phSel.options).some(o => o.value === phVal)) {
+    const opt = document.createElement('option');
+    opt.value = phVal; opt.textContent = phVal;
+    phSel.appendChild(opt);
+  }
+  phSel.value = phVal;
+  const blSel = $('taskBallSelect');
+  const blVal = task ? (task.ball || '自社') : '自社';
+  if (blVal && !Array.from(blSel.options).some(o => o.value === blVal)) {
+    const opt = document.createElement('option');
+    opt.value = blVal; opt.textContent = blVal;
+    blSel.appendChild(opt);
+  }
+  blSel.value = blVal;
   $('taskAssigneeInput').value = task ? (task.assignee || '') : '';
   $('taskRepeatSelect').value = task ? (task.repeat || 'none') : 'none';
   $('taskMemoInput').value = task ? (task.memo || '') : '';
@@ -3941,7 +4299,8 @@ function startQuickVoiceTask() {
 function getSiteColor(siteName) {
   if (!siteName) return '#d4af37';
   const key = encodeFbKey(siteName);
-  if (state.siteColors[key]) return state.siteColors[key];
+  const c1 = extractColorValue(state.siteColors[key] || state.siteColors[siteName]);
+  if (c1) return c1;
   const matchedProj = Object.values(state.projects || {}).find(p => p && p.name === siteName && p.color);
   if (matchedProj) return matchedProj.color;
   return '#d4af37';
@@ -4282,7 +4641,7 @@ async function excludeScheduleDate(sid, ds) {
   sc.updatedByUid = state.uid;
   sc.updatedByName = (state.user && state.user.name) || '';
   await saveLocalCache();
-  await queueOrSendFb('PUT', '/sharedSchedules/' + sid, sc);
+  await queueOrSendFb('PUT', sc._fbPath || ('/sharedSchedules/' + sid), sc);
   renderCalendarAll();
   showToast(ds + ' の予定を1回分除外しました');
 }
@@ -4331,7 +4690,9 @@ async function saveScheduleModal() {
   state.calSelectedDate = date;
   await saveSiteColor(siteName, color);
   await saveLocalCache();
-  await queueOrSendFb('PUT', '/sharedSchedules/' + sid, scObj);
+  const schedFbPath = (existing && existing._fbPath) ? existing._fbPath : ('/sharedSchedules/' + sid);
+  scObj._fbPath = schedFbPath;
+  await queueOrSendFb('PUT', schedFbPath, scObj);
 
   closeModal('scheduleModal');
   renderCalendarAll();
@@ -4347,7 +4708,7 @@ async function deleteEditingSchedule() {
   if (!window.confirm('予定「' + sc.title + '」を削除しますか？')) return;
   delete state.schedules[sid];
   await saveLocalCache();
-  await queueOrSendFb('DELETE', '/sharedSchedules/' + sid);
+  await queueOrSendFb('DELETE', sc._fbPath || ('/sharedSchedules/' + sid));
   closeModal('scheduleModal');
   renderCalendarAll();
   showToast('予定を削除しました');
